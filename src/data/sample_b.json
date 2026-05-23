@@ -1,0 +1,2774 @@
+{
+  "decision": "Should we make AI note-taking ON by default for all users (currently opt-in)? Privacy advocates are likely to push back; productivity-focused users might welcome it.",
+  "elapsed_seconds": 129.35,
+  "gemini_calls": 52,
+  "gemini_decide_calls": 49,
+  "gemini_search_calls": 3,
+  "recipe": {
+    "decision": "Should we make AI note-taking ON by default for all users (currently opt-in)? Privacy advocates are likely to push back; productivity-focused users might welcome it.",
+    "decision_type": "feature_default",
+    "communities": [
+      {
+        "name": "privacy_advocates",
+        "rough_share": 0.25,
+        "ideology": "Deeply concerned with data ownership, corporate surveillance, and the unconsented training of AI models on private conversations."
+      },
+      {
+        "name": "productivity_maximizers",
+        "rough_share": 0.35,
+        "ideology": "Value time savings above almost all else; want automated summaries, action items, and seamless integrations without manual setup."
+      },
+      {
+        "name": "corporate_standard_users",
+        "rough_share": 0.4,
+        "ideology": "Mainly concerned with company policy compliance, avoiding legal liabilities, and maintaining standard workflows without friction."
+      }
+    ],
+    "axes": [
+      {
+        "name": "privacy_sensitivity",
+        "type": "continuous",
+        "dist": "beta",
+        "params": {
+          "alpha": 2,
+          "beta": 5
+        },
+        "by_community": {
+          "privacy_advocates": {
+            "alpha": 8,
+            "beta": 1.5
+          },
+          "productivity_maximizers": {
+            "alpha": 1.5,
+            "beta": 6
+          }
+        },
+        "rationale": "Determines the user's emotional and operational resistance to automated data collection and AI processing."
+      },
+      {
+        "name": "weekly_meeting_hours",
+        "type": "continuous",
+        "dist": "lognormal",
+        "params": {
+          "mean": 2.2,
+          "sigma": 0.8
+        },
+        "by_community": {
+          "productivity_maximizers": {
+            "mean": 3.1,
+            "sigma": 0.5
+          }
+        },
+        "rationale": "Higher meeting loads increase the massive utility of automated note-taking, offsetting minor privacy concerns."
+      },
+      {
+        "name": "regulatory_compliance_burden",
+        "type": "ordinal",
+        "dist": "categorical",
+        "params": {
+          "categories": [
+            "none",
+            "internal_policy_only",
+            "strict_legal_compliance"
+          ],
+          "probabilities": [
+            0.5,
+            0.3,
+            0.2
+          ]
+        },
+        "by_community": {
+          "corporate_standard_users": {
+            "categories": [
+              "none",
+              "internal_policy_only",
+              "strict_legal_compliance"
+            ],
+            "probabilities": [
+              0.1,
+              0.4,
+              0.5
+            ]
+          }
+        },
+        "rationale": "Users bound by HIPAA, GDPR, or SEC regulations cannot tolerate unauthorized AI transcription tools joining their calls."
+      }
+    ],
+    "correlations": [
+      {
+        "a": "privacy_sensitivity",
+        "b": "regulatory_compliance_burden",
+        "rho": 0.55,
+        "rationale": "Users in highly regulated fields naturally develop or work under strict rules regarding data privacy and surveillance."
+      }
+    ],
+    "backstory_hooks": [
+      "handling sensitive medical records under strict HIPAA rules",
+      "startup founder juggling 40 back-to-back investor pitches weekly",
+      "burned by a previous vendor selling meeting transcripts",
+      "legal counsel worried about discoverability of AI-generated summaries",
+      "engineering manager who hates writing sprint retro notes manually",
+      "freelance designer whose clients demand strict NDA compliance",
+      "executive assistant looking to automate board meeting minutes",
+      "highly regulated financial analyst subject to SEC compliance audits",
+      "academic researcher interviewing vulnerable populations",
+      "sales development rep trying to hit high-volume call quotas",
+      "product manager who thrives on clean action items",
+      "government subcontractor bound by strict data residency laws",
+      "agency owner managing multiple client-facing Slack channels",
+      "non-profit director with zero budget and high volunteer turnover",
+      "freelancer who frequently forgets what was agreed upon on calls",
+      "HR specialist conducting sensitive employee grievance interviews",
+      "tech blogger who records everything for easy reference",
+      "sole proprietor who manages client onboarding solo",
+      "enterprise procurement officer auditing all third-party LLM integrations",
+      "security engineer who monitors outbound network requests closely",
+      "marketing strategist coordinating cross-functional product launches",
+      "customer success manager handling 10 renewal calls a day",
+      "medical scribe looking to offload clinical documentation",
+      "UX researcher conducting 30 user interviews this sprint",
+      "operations lead trying to standardize documentation across 5 teams",
+      "legal tech startup founder obsessed with document security",
+      "independent journalist recording off-the-record background briefings",
+      "real estate broker managing multiple property closing calls",
+      "scrum master looking to automate daily standup summaries",
+      "consultant who bills hourly and needs precise meeting records",
+      "chief information security officer who just banned public OpenAI tools",
+      "executive coach keeping highly confidential client session logs",
+      "pastor coordinating community outreach via weekly Zoom calls",
+      "hardware startup engineering lead discussing proprietary patent details",
+      "risk management consultant auditing corporate communication channels",
+      "freelance copywriter who uses transcripts to capture voice",
+      "student group coordinator managing messy group project calls",
+      "telehealth therapist worried about session audio leakage",
+      "PR agency director coordinating crisis management calls",
+      "venture capitalist tracking portfolio company updates weekly"
+    ],
+    "position_space": [
+      "actively_embraces",
+      "passively_accepts",
+      "manually_opts_in",
+      "manually_disables",
+      "complains_and_disables",
+      "churns_over_privacy",
+      "ignores_completely"
+    ],
+    "fate_buckets": [
+      "retained_engaged",
+      "retained_passive",
+      "dissatisfied_risk",
+      "lost"
+    ],
+    "position_to_fate": {
+      "actively_embraces": "retained_engaged",
+      "passively_accepts": "retained_engaged",
+      "manually_opts_in": "retained_engaged",
+      "manually_disables": "retained_passive",
+      "ignores_completely": "retained_passive",
+      "complains_and_disables": "dissatisfied_risk",
+      "churns_over_privacy": "lost"
+    },
+    "loss_fate": "lost",
+    "variants": [
+      {
+        "name": "status_quo_opt_in",
+        "decision_text": "Keep AI note-taking turned OFF by default. Users must navigate to settings or click a banner during a meeting to actively opt-in.",
+        "world_params": {
+          "default_state": "off",
+          "transcription_notice": "none_until_activated",
+          "opt_out_friction": "none",
+          "data_sharing_default": "opted_out"
+        },
+        "available_choices": [
+          "manually_opts_in",
+          "ignores_completely"
+        ]
+      },
+      {
+        "name": "default_on_soft_opt_out",
+        "decision_text": "Turn AI note-taking ON by default for all users. Provide a prominent 'Turn off AI notes' toggle directly inside the active meeting interface for easy disabling.",
+        "world_params": {
+          "default_state": "on",
+          "transcription_notice": "prominent_ui_badge",
+          "opt_out_friction": "low",
+          "data_sharing_default": "anonymized"
+        },
+        "available_choices": [
+          "actively_embraces",
+          "passively_accepts",
+          "manually_disables",
+          "complains_and_disables"
+        ]
+      },
+      {
+        "name": "default_on_hard_opt_out",
+        "decision_text": "Turn AI note-taking ON by default for all users. To disable it, users must navigate to their account security settings dashboard and toggle it off globally.",
+        "world_params": {
+          "default_state": "on",
+          "transcription_notice": "discreet_email_only",
+          "opt_out_friction": "high",
+          "data_sharing_default": "used_for_training"
+        },
+        "available_choices": [
+          "actively_embraces",
+          "passively_accepts",
+          "manually_disables",
+          "complains_and_disables",
+          "churns_over_privacy"
+        ]
+      }
+    ]
+  },
+  "recipe_validation_issues": [],
+  "population_diversity": {
+    "n": 8,
+    "communities_populated": 3,
+    "community_counts": {
+      "productivity_maximizers": 4,
+      "privacy_advocates": 3,
+      "corporate_standard_users": 1
+    },
+    "unique_backstory_hooks": 8,
+    "unique_backstory_ratio": 1.0,
+    "axis_stats": {
+      "privacy_sensitivity": {
+        "n": 8,
+        "mean": 0.463,
+        "stdev": 0.399,
+        "min": 0.029,
+        "max": 0.985,
+        "coef_of_variation": 0.861,
+        "spread": true
+      },
+      "weekly_meeting_hours": {
+        "n": 8,
+        "mean": 1.565,
+        "stdev": 1.089,
+        "min": 0.483,
+        "max": 3.827,
+        "coef_of_variation": 0.696,
+        "spread": true
+      },
+      "regulatory_compliance_burden": {
+        "distinct": 1,
+        "top": [
+          {
+            "value": null,
+            "count": 8
+          }
+        ],
+        "spread": false
+      }
+    },
+    "flags": [
+      "axes with no spread: ['regulatory_compliance_burden']"
+    ]
+  },
+  "variants": [
+    {
+      "meta": {
+        "variant": "status_quo_opt_in",
+        "decision_text": "Keep AI note-taking turned OFF by default. Users must navigate to settings or click a banner during a meeting to actively opt-in.",
+        "world_params": {
+          "default_state": "off",
+          "transcription_notice": "none_until_activated",
+          "opt_out_friction": "none",
+          "data_sharing_default": "opted_out"
+        },
+        "available_choices": [
+          "manually_opts_in",
+          "ignores_completely"
+        ],
+        "position_space": [
+          "actively_embraces",
+          "passively_accepts",
+          "manually_opts_in",
+          "manually_disables",
+          "complains_and_disables",
+          "churns_over_privacy",
+          "ignores_completely"
+        ],
+        "fate_buckets": [
+          "retained_engaged",
+          "retained_passive",
+          "dissatisfied_risk",
+          "lost"
+        ],
+        "position_to_fate": {
+          "actively_embraces": "retained_engaged",
+          "passively_accepts": "retained_engaged",
+          "manually_opts_in": "retained_engaged",
+          "manually_disables": "retained_passive",
+          "ignores_completely": "retained_passive",
+          "complains_and_disables": "dissatisfied_risk",
+          "churns_over_privacy": "lost"
+        },
+        "loss_fate": "lost",
+        "decision_type": "feature_default",
+        "decision": "Should we make AI note-taking ON by default for all users (currently opt-in)? Privacy advocates are likely to push back; productivity-focused users might welcome it.",
+        "n": 8,
+        "rounds": 2
+      },
+      "agents": [
+        {
+          "id": 0,
+          "community": "productivity_maximizers",
+          "axis_values": {
+            "privacy_sensitivity": 0.397,
+            "weekly_meeting_hours": 1.31,
+            "regulatory_compliance_burden": null
+          },
+          "backstory_hook": "burned by a previous vendor selling meeting transcripts",
+          "economics_facts": {
+            "your_community": "productivity_maximizers",
+            "your_characteristics": {
+              "privacy_sensitivity": 0.397,
+              "weekly_meeting_hours": 1.31,
+              "regulatory_compliance_burden": null
+            },
+            "world_under_this_variant": {
+              "default_state": "off",
+              "transcription_notice": "none_until_activated",
+              "opt_out_friction": "none",
+              "data_sharing_default": "opted_out"
+            }
+          }
+        },
+        {
+          "id": 1,
+          "community": "privacy_advocates",
+          "axis_values": {
+            "privacy_sensitivity": 0.833,
+            "weekly_meeting_hours": 3.827,
+            "regulatory_compliance_burden": null
+          },
+          "backstory_hook": "freelance designer whose clients demand strict NDA compliance",
+          "economics_facts": {
+            "your_community": "privacy_advocates",
+            "your_characteristics": {
+              "privacy_sensitivity": 0.833,
+              "weekly_meeting_hours": 3.827,
+              "regulatory_compliance_burden": null
+            },
+            "world_under_this_variant": {
+              "default_state": "off",
+              "transcription_notice": "none_until_activated",
+              "opt_out_friction": "none",
+              "data_sharing_default": "opted_out"
+            }
+          }
+        },
+        {
+          "id": 2,
+          "community": "corporate_standard_users",
+          "axis_values": {
+            "privacy_sensitivity": 0.168,
+            "weekly_meeting_hours": 1.556,
+            "regulatory_compliance_burden": null
+          },
+          "backstory_hook": "real estate broker managing multiple property closing calls",
+          "economics_facts": {
+            "your_community": "corporate_standard_users",
+            "your_characteristics": {
+              "privacy_sensitivity": 0.168,
+              "weekly_meeting_hours": 1.556,
+              "regulatory_compliance_burden": null
+            },
+            "world_under_this_variant": {
+              "default_state": "off",
+              "transcription_notice": "none_until_activated",
+              "opt_out_friction": "none",
+              "data_sharing_default": "opted_out"
+            }
+          }
+        },
+        {
+          "id": 3,
+          "community": "privacy_advocates",
+          "axis_values": {
+            "privacy_sensitivity": 0.943,
+            "weekly_meeting_hours": 2.341,
+            "regulatory_compliance_burden": null
+          },
+          "backstory_hook": "independent journalist recording off-the-record background briefings",
+          "economics_facts": {
+            "your_community": "privacy_advocates",
+            "your_characteristics": {
+              "privacy_sensitivity": 0.943,
+              "weekly_meeting_hours": 2.341,
+              "regulatory_compliance_burden": null
+            },
+            "world_under_this_variant": {
+              "default_state": "off",
+              "transcription_notice": "none_until_activated",
+              "opt_out_friction": "none",
+              "data_sharing_default": "opted_out"
+            }
+          }
+        },
+        {
+          "id": 4,
+          "community": "productivity_maximizers",
+          "axis_values": {
+            "privacy_sensitivity": 0.289,
+            "weekly_meeting_hours": 0.936,
+            "regulatory_compliance_burden": null
+          },
+          "backstory_hook": "engineering manager who hates writing sprint retro notes manually",
+          "economics_facts": {
+            "your_community": "productivity_maximizers",
+            "your_characteristics": {
+              "privacy_sensitivity": 0.289,
+              "weekly_meeting_hours": 0.936,
+              "regulatory_compliance_burden": null
+            },
+            "world_under_this_variant": {
+              "default_state": "off",
+              "transcription_notice": "none_until_activated",
+              "opt_out_friction": "none",
+              "data_sharing_default": "opted_out"
+            }
+          }
+        },
+        {
+          "id": 5,
+          "community": "productivity_maximizers",
+          "axis_values": {
+            "privacy_sensitivity": 0.029,
+            "weekly_meeting_hours": 1.471,
+            "regulatory_compliance_burden": null
+          },
+          "backstory_hook": "HR specialist conducting sensitive employee grievance interviews",
+          "economics_facts": {
+            "your_community": "productivity_maximizers",
+            "your_characteristics": {
+              "privacy_sensitivity": 0.029,
+              "weekly_meeting_hours": 1.471,
+              "regulatory_compliance_burden": null
+            },
+            "world_under_this_variant": {
+              "default_state": "off",
+              "transcription_notice": "none_until_activated",
+              "opt_out_friction": "none",
+              "data_sharing_default": "opted_out"
+            }
+          }
+        },
+        {
+          "id": 6,
+          "community": "privacy_advocates",
+          "axis_values": {
+            "privacy_sensitivity": 0.985,
+            "weekly_meeting_hours": 0.597,
+            "regulatory_compliance_burden": null
+          },
+          "backstory_hook": "PR agency director coordinating crisis management calls",
+          "economics_facts": {
+            "your_community": "privacy_advocates",
+            "your_characteristics": {
+              "privacy_sensitivity": 0.985,
+              "weekly_meeting_hours": 0.597,
+              "regulatory_compliance_burden": null
+            },
+            "world_under_this_variant": {
+              "default_state": "off",
+              "transcription_notice": "none_until_activated",
+              "opt_out_friction": "none",
+              "data_sharing_default": "opted_out"
+            }
+          }
+        },
+        {
+          "id": 7,
+          "community": "productivity_maximizers",
+          "axis_values": {
+            "privacy_sensitivity": 0.059,
+            "weekly_meeting_hours": 0.483,
+            "regulatory_compliance_burden": null
+          },
+          "backstory_hook": "telehealth therapist worried about session audio leakage",
+          "economics_facts": {
+            "your_community": "productivity_maximizers",
+            "your_characteristics": {
+              "privacy_sensitivity": 0.059,
+              "weekly_meeting_hours": 0.483,
+              "regulatory_compliance_burden": null
+            },
+            "world_under_this_variant": {
+              "default_state": "off",
+              "transcription_notice": "none_until_activated",
+              "opt_out_friction": "none",
+              "data_sharing_default": "opted_out"
+            }
+          }
+        }
+      ],
+      "rounds": [
+        {
+          "index": 1,
+          "decisions": [
+            {
+              "agent_id": 0,
+              "action": "broadcast",
+              "args": {
+                "argument": "I only have an hour of meetings a week and got burned by a transcript vendor before, so I'm ignoring this opt-in."
+              },
+              "position": {
+                "choice": "ignores_completely",
+                "confidence": 0.9
+              },
+              "reasoning": "With barely any meetings and a bad history with transcript vendors, I have zero reason to manually turn this on."
+            },
+            {
+              "agent_id": 1,
+              "action": "broadcast",
+              "args": {
+                "argument": "As a freelance designer bound by strict NDAs, I am ignoring this AI note-taker completely. Keeping it off by default is a massive win for client trust."
+              },
+              "position": {
+                "choice": "ignores_completely",
+                "confidence": 0.95
+              },
+              "reasoning": "With my strict NDAs, keeping this AI tool completely off is the only way I can protect my clients' confidential designs."
+            },
+            {
+              "agent_id": 2,
+              "action": "broadcast",
+              "args": {
+                "argument": "Honestly, I only have about an hour of meetings a week. If AI notes aren't on by default, I'm not digging through settings."
+              },
+              "position": {
+                "choice": "ignores_completely",
+                "confidence": 0.8
+              },
+              "reasoning": "With barely an hour of meetings a week, I just don't have the time or interest to hunt down settings to turn this on."
+            },
+            {
+              "agent_id": 3,
+              "action": "broadcast",
+              "args": {
+                "argument": "As an independent journalist, keeping AI note-taking off by default is the only way to protect our confidential sources and off-the-record briefings."
+              },
+              "position": {
+                "choice": "ignores_completely",
+                "confidence": 0.98
+              },
+              "reasoning": "With off-the-record sources on the line, I'm absolutely ignoring any prompts to turn on AI note-taking."
+            },
+            {
+              "agent_id": 4,
+              "action": "broadcast",
+              "args": {
+                "argument": "Hey everyone, don't let the default 'off' setting stop you. Go turn on the AI note-taker; it saves hours on sprint retros."
+              },
+              "position": {
+                "choice": "manually_opts_in",
+                "confidence": 0.95
+              },
+              "reasoning": "I'm manually opting in immediately because writing sprint retro notes is a soul-crushing chore and this tool saves my sanity."
+            },
+            {
+              "agent_id": 5,
+              "action": "broadcast",
+              "args": {
+                "argument": "Hey everyone, don't let the default 'off' setting stop you. Taking a second to opt-in saves so much time on meeting summaries!"
+              },
+              "position": {
+                "choice": "manually_opts_in",
+                "confidence": 0.9
+              },
+              "reasoning": "I'm manually opting in because having AI summaries of my HR interviews saves me from hours of tedious manual typing."
+            },
+            {
+              "agent_id": 6,
+              "action": "broadcast",
+              "args": {
+                "argument": "Keeping AI note-taking off by default is a massive win for confidentiality; we must absolutely ignore the opt-in prompt."
+              },
+              "position": {
+                "choice": "ignores_completely",
+                "confidence": 0.99
+              },
+              "reasoning": "As a PR director handling sensitive crisis calls, keeping this invasive AI note-taking off is the only safe choice for my clients."
+            },
+            {
+              "agent_id": 7,
+              "action": "research",
+              "args": {
+                "question": "Do AI meeting assistants comply with HIPAA and secure audio data against leaks?"
+              },
+              "position": {
+                "choice": "ignores_completely",
+                "confidence": 0.9
+              },
+              "reasoning": "I'm keeping this off because I absolutely cannot risk patient session audio leaking from my telehealth appointments."
+            }
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 4,
+              "community": "productivity_maximizers",
+              "content": "I only have an hour of meetings a week and got burned by a transcript vendor before, so I'm ignoring this opt-in."
+            },
+            {
+              "from": 0,
+              "to": 5,
+              "community": "productivity_maximizers",
+              "content": "I only have an hour of meetings a week and got burned by a transcript vendor before, so I'm ignoring this opt-in."
+            },
+            {
+              "from": 0,
+              "to": 7,
+              "community": "productivity_maximizers",
+              "content": "I only have an hour of meetings a week and got burned by a transcript vendor before, so I'm ignoring this opt-in."
+            },
+            {
+              "from": 1,
+              "to": 3,
+              "community": "privacy_advocates",
+              "content": "As a freelance designer bound by strict NDAs, I am ignoring this AI note-taker completely. Keeping it off by default is a massive win for client trust."
+            },
+            {
+              "from": 1,
+              "to": 6,
+              "community": "privacy_advocates",
+              "content": "As a freelance designer bound by strict NDAs, I am ignoring this AI note-taker completely. Keeping it off by default is a massive win for client trust."
+            },
+            {
+              "from": 3,
+              "to": 1,
+              "community": "privacy_advocates",
+              "content": "As an independent journalist, keeping AI note-taking off by default is the only way to protect our confidential sources and off-the-record briefings."
+            },
+            {
+              "from": 3,
+              "to": 6,
+              "community": "privacy_advocates",
+              "content": "As an independent journalist, keeping AI note-taking off by default is the only way to protect our confidential sources and off-the-record briefings."
+            },
+            {
+              "from": 4,
+              "to": 0,
+              "community": "productivity_maximizers",
+              "content": "Hey everyone, don't let the default 'off' setting stop you. Go turn on the AI note-taker; it saves hours on sprint retros."
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "community": "productivity_maximizers",
+              "content": "Hey everyone, don't let the default 'off' setting stop you. Go turn on the AI note-taker; it saves hours on sprint retros."
+            },
+            {
+              "from": 4,
+              "to": 7,
+              "community": "productivity_maximizers",
+              "content": "Hey everyone, don't let the default 'off' setting stop you. Go turn on the AI note-taker; it saves hours on sprint retros."
+            },
+            {
+              "from": 5,
+              "to": 0,
+              "community": "productivity_maximizers",
+              "content": "Hey everyone, don't let the default 'off' setting stop you. Taking a second to opt-in saves so much time on meeting summaries!"
+            },
+            {
+              "from": 5,
+              "to": 4,
+              "community": "productivity_maximizers",
+              "content": "Hey everyone, don't let the default 'off' setting stop you. Taking a second to opt-in saves so much time on meeting summaries!"
+            },
+            {
+              "from": 5,
+              "to": 7,
+              "community": "productivity_maximizers",
+              "content": "Hey everyone, don't let the default 'off' setting stop you. Taking a second to opt-in saves so much time on meeting summaries!"
+            },
+            {
+              "from": 6,
+              "to": 1,
+              "community": "privacy_advocates",
+              "content": "Keeping AI note-taking off by default is a massive win for confidentiality; we must absolutely ignore the opt-in prompt."
+            },
+            {
+              "from": 6,
+              "to": 3,
+              "community": "privacy_advocates",
+              "content": "Keeping AI note-taking off by default is a massive win for confidentiality; we must absolutely ignore the opt-in prompt."
+            }
+          ],
+          "positions_by_id": [
+            {
+              "agent_id": 0,
+              "choice": "ignores_completely",
+              "confidence": 0.9
+            },
+            {
+              "agent_id": 1,
+              "choice": "ignores_completely",
+              "confidence": 0.95
+            },
+            {
+              "agent_id": 2,
+              "choice": "ignores_completely",
+              "confidence": 0.8
+            },
+            {
+              "agent_id": 3,
+              "choice": "ignores_completely",
+              "confidence": 0.98
+            },
+            {
+              "agent_id": 4,
+              "choice": "manually_opts_in",
+              "confidence": 0.95
+            },
+            {
+              "agent_id": 5,
+              "choice": "manually_opts_in",
+              "confidence": 0.9
+            },
+            {
+              "agent_id": 6,
+              "choice": "ignores_completely",
+              "confidence": 0.99
+            },
+            {
+              "agent_id": 7,
+              "choice": "ignores_completely",
+              "confidence": 0.9
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "decisions": [
+            {
+              "agent_id": 0,
+              "action": "broadcast",
+              "args": {
+                "argument": "I only have an hour of meetings a week and got burned by a transcript vendor before. Not worth the risk for me."
+              },
+              "position": {
+                "choice": "ignores_completely",
+                "confidence": 0.9
+              },
+              "reasoning": "With only an hour of meetings a week and my history with shady transcript vendors, opting in is a hard pass for me."
+            },
+            {
+              "agent_id": 1,
+              "action": "broadcast",
+              "args": {
+                "argument": "Keeping this off by default is a lifesaver for my client NDAs; I am absolutely ignoring the opt-in to protect my designs."
+              },
+              "position": {
+                "choice": "ignores_completely",
+                "confidence": 0.95
+              },
+              "reasoning": "As a designer bound by strict client NDAs, keeping this tool off by default is the only way I can guarantee confidentiality."
+            },
+            {
+              "agent_id": 2,
+              "action": "hold",
+              "args": {},
+              "position": {
+                "choice": "ignores_completely",
+                "confidence": 0.8
+              },
+              "reasoning": "I'm busy closing deals and barely have any meetings, so I'm not wasting time digging through settings to turn this on."
+            },
+            {
+              "agent_id": 3,
+              "action": "broadcast",
+              "args": {
+                "argument": "As a journalist, 'off-the-record' means exactly that. Keeping this AI tool off is the only way to protect my sources."
+              },
+              "position": {
+                "choice": "ignores_completely",
+                "confidence": 0.98
+              },
+              "reasoning": "For my investigative work, any automated transcription is an unacceptable risk to source confidentiality, so I am ignoring this feature entirely."
+            },
+            {
+              "agent_id": 4,
+              "action": "broadcast",
+              "args": {
+                "argument": "Seriously, taking five seconds to toggle this on saves me hours of painful sprint retro note-writing every single week."
+              },
+              "position": {
+                "choice": "manually_opts_in",
+                "confidence": 0.95
+              },
+              "reasoning": "I'm doubling down on prompting others to opt in because manual retro notes are the absolute bane of my existence."
+            },
+            {
+              "agent_id": 5,
+              "action": "persuade",
+              "args": {
+                "target_id": "agent#0",
+                "argument": "Even with just an hour of meetings, the time saved on writing up summaries afterward is a massive lifesaver. You should try it."
+              },
+              "position": {
+                "choice": "manually_opts_in",
+                "confidence": 0.9
+              },
+              "reasoning": "I want to convince agent#0 that even with few meetings, the post-meeting documentation time saved is worth turning it on."
+            },
+            {
+              "agent_id": 6,
+              "action": "persuade",
+              "args": {
+                "target_id": "agent#2",
+                "argument": "In crisis PR, one leaked transcript can destroy a company. Keeping AI note-taking off by default is the only safe way to protect your business."
+              },
+              "position": {
+                "choice": "ignores_completely",
+                "confidence": 0.99
+              },
+              "reasoning": "In crisis management, confidentiality is everything; I must warn others about the extreme risks of accidental AI recordings."
+            },
+            {
+              "agent_id": 7,
+              "action": "broadcast",
+              "args": {
+                "argument": "Be careful opting in if you handle sensitive client data. Standard AI note-takers aren't HIPAA-compliant and have major leak risks."
+              },
+              "position": {
+                "choice": "ignores_completely",
+                "confidence": 0.95
+              },
+              "reasoning": "I cannot risk patient confidentiality with non-compliant AI tools, so keeping this off is the only safe option."
+            }
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 4,
+              "community": "productivity_maximizers",
+              "content": "I only have an hour of meetings a week and got burned by a transcript vendor before. Not worth the risk for me."
+            },
+            {
+              "from": 0,
+              "to": 5,
+              "community": "productivity_maximizers",
+              "content": "I only have an hour of meetings a week and got burned by a transcript vendor before. Not worth the risk for me."
+            },
+            {
+              "from": 0,
+              "to": 7,
+              "community": "productivity_maximizers",
+              "content": "I only have an hour of meetings a week and got burned by a transcript vendor before. Not worth the risk for me."
+            },
+            {
+              "from": 1,
+              "to": 3,
+              "community": "privacy_advocates",
+              "content": "Keeping this off by default is a lifesaver for my client NDAs; I am absolutely ignoring the opt-in to protect my designs."
+            },
+            {
+              "from": 1,
+              "to": 6,
+              "community": "privacy_advocates",
+              "content": "Keeping this off by default is a lifesaver for my client NDAs; I am absolutely ignoring the opt-in to protect my designs."
+            },
+            {
+              "from": 3,
+              "to": 1,
+              "community": "privacy_advocates",
+              "content": "As a journalist, 'off-the-record' means exactly that. Keeping this AI tool off is the only way to protect my sources."
+            },
+            {
+              "from": 3,
+              "to": 6,
+              "community": "privacy_advocates",
+              "content": "As a journalist, 'off-the-record' means exactly that. Keeping this AI tool off is the only way to protect my sources."
+            },
+            {
+              "from": 4,
+              "to": 0,
+              "community": "productivity_maximizers",
+              "content": "Seriously, taking five seconds to toggle this on saves me hours of painful sprint retro note-writing every single week."
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "community": "productivity_maximizers",
+              "content": "Seriously, taking five seconds to toggle this on saves me hours of painful sprint retro note-writing every single week."
+            },
+            {
+              "from": 4,
+              "to": 7,
+              "community": "productivity_maximizers",
+              "content": "Seriously, taking five seconds to toggle this on saves me hours of painful sprint retro note-writing every single week."
+            },
+            {
+              "from": 7,
+              "to": 0,
+              "community": "productivity_maximizers",
+              "content": "Be careful opting in if you handle sensitive client data. Standard AI note-takers aren't HIPAA-compliant and have major leak risks."
+            },
+            {
+              "from": 7,
+              "to": 4,
+              "community": "productivity_maximizers",
+              "content": "Be careful opting in if you handle sensitive client data. Standard AI note-takers aren't HIPAA-compliant and have major leak risks."
+            },
+            {
+              "from": 7,
+              "to": 5,
+              "community": "productivity_maximizers",
+              "content": "Be careful opting in if you handle sensitive client data. Standard AI note-takers aren't HIPAA-compliant and have major leak risks."
+            }
+          ],
+          "positions_by_id": [
+            {
+              "agent_id": 0,
+              "choice": "ignores_completely",
+              "confidence": 0.9
+            },
+            {
+              "agent_id": 1,
+              "choice": "ignores_completely",
+              "confidence": 0.95
+            },
+            {
+              "agent_id": 2,
+              "choice": "ignores_completely",
+              "confidence": 0.8
+            },
+            {
+              "agent_id": 3,
+              "choice": "ignores_completely",
+              "confidence": 0.98
+            },
+            {
+              "agent_id": 4,
+              "choice": "manually_opts_in",
+              "confidence": 0.95
+            },
+            {
+              "agent_id": 5,
+              "choice": "manually_opts_in",
+              "confidence": 0.9
+            },
+            {
+              "agent_id": 6,
+              "choice": "ignores_completely",
+              "confidence": 0.99
+            },
+            {
+              "agent_id": 7,
+              "choice": "ignores_completely",
+              "confidence": 0.95
+            }
+          ]
+        }
+      ],
+      "positions_by_round": [
+        [
+          {
+            "agent_id": 0,
+            "choice": "ignores_completely",
+            "confidence": 0.9
+          },
+          {
+            "agent_id": 1,
+            "choice": "ignores_completely",
+            "confidence": 0.95
+          },
+          {
+            "agent_id": 2,
+            "choice": "ignores_completely",
+            "confidence": 0.8
+          },
+          {
+            "agent_id": 3,
+            "choice": "ignores_completely",
+            "confidence": 0.98
+          },
+          {
+            "agent_id": 4,
+            "choice": "manually_opts_in",
+            "confidence": 0.95
+          },
+          {
+            "agent_id": 5,
+            "choice": "manually_opts_in",
+            "confidence": 0.9
+          },
+          {
+            "agent_id": 6,
+            "choice": "ignores_completely",
+            "confidence": 0.99
+          },
+          {
+            "agent_id": 7,
+            "choice": "ignores_completely",
+            "confidence": 0.9
+          }
+        ],
+        [
+          {
+            "agent_id": 0,
+            "choice": "ignores_completely",
+            "confidence": 0.9
+          },
+          {
+            "agent_id": 1,
+            "choice": "ignores_completely",
+            "confidence": 0.95
+          },
+          {
+            "agent_id": 2,
+            "choice": "ignores_completely",
+            "confidence": 0.8
+          },
+          {
+            "agent_id": 3,
+            "choice": "ignores_completely",
+            "confidence": 0.98
+          },
+          {
+            "agent_id": 4,
+            "choice": "manually_opts_in",
+            "confidence": 0.95
+          },
+          {
+            "agent_id": 5,
+            "choice": "manually_opts_in",
+            "confidence": 0.9
+          },
+          {
+            "agent_id": 6,
+            "choice": "ignores_completely",
+            "confidence": 0.99
+          },
+          {
+            "agent_id": 7,
+            "choice": "ignores_completely",
+            "confidence": 0.95
+          }
+        ]
+      ],
+      "verdict": null
+    },
+    {
+      "meta": {
+        "variant": "default_on_soft_opt_out",
+        "decision_text": "Turn AI note-taking ON by default for all users. Provide a prominent 'Turn off AI notes' toggle directly inside the active meeting interface for easy disabling.",
+        "world_params": {
+          "default_state": "on",
+          "transcription_notice": "prominent_ui_badge",
+          "opt_out_friction": "low",
+          "data_sharing_default": "anonymized"
+        },
+        "available_choices": [
+          "actively_embraces",
+          "passively_accepts",
+          "manually_disables",
+          "complains_and_disables"
+        ],
+        "position_space": [
+          "actively_embraces",
+          "passively_accepts",
+          "manually_opts_in",
+          "manually_disables",
+          "complains_and_disables",
+          "churns_over_privacy",
+          "ignores_completely"
+        ],
+        "fate_buckets": [
+          "retained_engaged",
+          "retained_passive",
+          "dissatisfied_risk",
+          "lost"
+        ],
+        "position_to_fate": {
+          "actively_embraces": "retained_engaged",
+          "passively_accepts": "retained_engaged",
+          "manually_opts_in": "retained_engaged",
+          "manually_disables": "retained_passive",
+          "ignores_completely": "retained_passive",
+          "complains_and_disables": "dissatisfied_risk",
+          "churns_over_privacy": "lost"
+        },
+        "loss_fate": "lost",
+        "decision_type": "feature_default",
+        "decision": "Should we make AI note-taking ON by default for all users (currently opt-in)? Privacy advocates are likely to push back; productivity-focused users might welcome it.",
+        "n": 8,
+        "rounds": 2
+      },
+      "agents": [
+        {
+          "id": 0,
+          "community": "productivity_maximizers",
+          "axis_values": {
+            "privacy_sensitivity": 0.397,
+            "weekly_meeting_hours": 1.31,
+            "regulatory_compliance_burden": null
+          },
+          "backstory_hook": "burned by a previous vendor selling meeting transcripts",
+          "economics_facts": {
+            "your_community": "productivity_maximizers",
+            "your_characteristics": {
+              "privacy_sensitivity": 0.397,
+              "weekly_meeting_hours": 1.31,
+              "regulatory_compliance_burden": null
+            },
+            "world_under_this_variant": {
+              "default_state": "on",
+              "transcription_notice": "prominent_ui_badge",
+              "opt_out_friction": "low",
+              "data_sharing_default": "anonymized"
+            }
+          }
+        },
+        {
+          "id": 1,
+          "community": "privacy_advocates",
+          "axis_values": {
+            "privacy_sensitivity": 0.833,
+            "weekly_meeting_hours": 3.827,
+            "regulatory_compliance_burden": null
+          },
+          "backstory_hook": "freelance designer whose clients demand strict NDA compliance",
+          "economics_facts": {
+            "your_community": "privacy_advocates",
+            "your_characteristics": {
+              "privacy_sensitivity": 0.833,
+              "weekly_meeting_hours": 3.827,
+              "regulatory_compliance_burden": null
+            },
+            "world_under_this_variant": {
+              "default_state": "on",
+              "transcription_notice": "prominent_ui_badge",
+              "opt_out_friction": "low",
+              "data_sharing_default": "anonymized"
+            }
+          }
+        },
+        {
+          "id": 2,
+          "community": "corporate_standard_users",
+          "axis_values": {
+            "privacy_sensitivity": 0.168,
+            "weekly_meeting_hours": 1.556,
+            "regulatory_compliance_burden": null
+          },
+          "backstory_hook": "real estate broker managing multiple property closing calls",
+          "economics_facts": {
+            "your_community": "corporate_standard_users",
+            "your_characteristics": {
+              "privacy_sensitivity": 0.168,
+              "weekly_meeting_hours": 1.556,
+              "regulatory_compliance_burden": null
+            },
+            "world_under_this_variant": {
+              "default_state": "on",
+              "transcription_notice": "prominent_ui_badge",
+              "opt_out_friction": "low",
+              "data_sharing_default": "anonymized"
+            }
+          }
+        },
+        {
+          "id": 3,
+          "community": "privacy_advocates",
+          "axis_values": {
+            "privacy_sensitivity": 0.943,
+            "weekly_meeting_hours": 2.341,
+            "regulatory_compliance_burden": null
+          },
+          "backstory_hook": "independent journalist recording off-the-record background briefings",
+          "economics_facts": {
+            "your_community": "privacy_advocates",
+            "your_characteristics": {
+              "privacy_sensitivity": 0.943,
+              "weekly_meeting_hours": 2.341,
+              "regulatory_compliance_burden": null
+            },
+            "world_under_this_variant": {
+              "default_state": "on",
+              "transcription_notice": "prominent_ui_badge",
+              "opt_out_friction": "low",
+              "data_sharing_default": "anonymized"
+            }
+          }
+        },
+        {
+          "id": 4,
+          "community": "productivity_maximizers",
+          "axis_values": {
+            "privacy_sensitivity": 0.289,
+            "weekly_meeting_hours": 0.936,
+            "regulatory_compliance_burden": null
+          },
+          "backstory_hook": "engineering manager who hates writing sprint retro notes manually",
+          "economics_facts": {
+            "your_community": "productivity_maximizers",
+            "your_characteristics": {
+              "privacy_sensitivity": 0.289,
+              "weekly_meeting_hours": 0.936,
+              "regulatory_compliance_burden": null
+            },
+            "world_under_this_variant": {
+              "default_state": "on",
+              "transcription_notice": "prominent_ui_badge",
+              "opt_out_friction": "low",
+              "data_sharing_default": "anonymized"
+            }
+          }
+        },
+        {
+          "id": 5,
+          "community": "productivity_maximizers",
+          "axis_values": {
+            "privacy_sensitivity": 0.029,
+            "weekly_meeting_hours": 1.471,
+            "regulatory_compliance_burden": null
+          },
+          "backstory_hook": "HR specialist conducting sensitive employee grievance interviews",
+          "economics_facts": {
+            "your_community": "productivity_maximizers",
+            "your_characteristics": {
+              "privacy_sensitivity": 0.029,
+              "weekly_meeting_hours": 1.471,
+              "regulatory_compliance_burden": null
+            },
+            "world_under_this_variant": {
+              "default_state": "on",
+              "transcription_notice": "prominent_ui_badge",
+              "opt_out_friction": "low",
+              "data_sharing_default": "anonymized"
+            }
+          }
+        },
+        {
+          "id": 6,
+          "community": "privacy_advocates",
+          "axis_values": {
+            "privacy_sensitivity": 0.985,
+            "weekly_meeting_hours": 0.597,
+            "regulatory_compliance_burden": null
+          },
+          "backstory_hook": "PR agency director coordinating crisis management calls",
+          "economics_facts": {
+            "your_community": "privacy_advocates",
+            "your_characteristics": {
+              "privacy_sensitivity": 0.985,
+              "weekly_meeting_hours": 0.597,
+              "regulatory_compliance_burden": null
+            },
+            "world_under_this_variant": {
+              "default_state": "on",
+              "transcription_notice": "prominent_ui_badge",
+              "opt_out_friction": "low",
+              "data_sharing_default": "anonymized"
+            }
+          }
+        },
+        {
+          "id": 7,
+          "community": "productivity_maximizers",
+          "axis_values": {
+            "privacy_sensitivity": 0.059,
+            "weekly_meeting_hours": 0.483,
+            "regulatory_compliance_burden": null
+          },
+          "backstory_hook": "telehealth therapist worried about session audio leakage",
+          "economics_facts": {
+            "your_community": "productivity_maximizers",
+            "your_characteristics": {
+              "privacy_sensitivity": 0.059,
+              "weekly_meeting_hours": 0.483,
+              "regulatory_compliance_burden": null
+            },
+            "world_under_this_variant": {
+              "default_state": "on",
+              "transcription_notice": "prominent_ui_badge",
+              "opt_out_friction": "low",
+              "data_sharing_default": "anonymized"
+            }
+          }
+        }
+      ],
+      "rounds": [
+        {
+          "index": 1,
+          "decisions": [
+            {
+              "agent_id": 0,
+              "action": "broadcast",
+              "args": {
+                "argument": "Hey everyone, be careful with this new default-on AI notes feature. Having been burned by transcript vendors before, I'm turning it off."
+              },
+              "position": {
+                "choice": "manually_disables",
+                "confidence": 0.8
+              },
+              "reasoning": "I've been burned by transcript vendors before, so I'm manually disabling this default-on feature despite the easy toggle."
+            },
+            {
+              "agent_id": 1,
+              "action": "broadcast",
+              "args": {
+                "argument": "An 'on-by-default' AI scribe is an NDA breach waiting to happen for us freelancers. We shouldn't have to scramble to turn it off."
+              },
+              "position": {
+                "choice": "complains_and_disables",
+                "confidence": 0.9
+              },
+              "reasoning": "As a designer bound by strict NDAs, an 'on-by-default' AI tool is a massive liability, even if it's easy to turn off."
+            },
+            {
+              "agent_id": 2,
+              "action": "broadcast",
+              "args": {
+                "argument": "Honestly, having AI notes on by default is super handy for my closing calls, and that easy on-screen toggle makes it completely risk-free."
+              },
+              "position": {
+                "choice": "passively_accepts",
+                "confidence": 0.85
+              },
+              "reasoning": "Having AI notes on by default is handy for my closing calls, and the easy turn-off switch makes it risk-free."
+            },
+            {
+              "agent_id": 3,
+              "action": "broadcast",
+              "args": {
+                "argument": "An 'on-by-default' AI listener is a disaster for off-the-record sources. We can't trust defaults that compromise confidentiality from second one."
+              },
+              "position": {
+                "choice": "complains_and_disables",
+                "confidence": 0.95
+              },
+              "reasoning": "An 'on-by-default' AI listener is a disaster for off-the-record sources; I must disable this and warn others immediately."
+            },
+            {
+              "agent_id": 4,
+              "action": "broadcast",
+              "args": {
+                "argument": "As an EM drowning in meetings, having AI notes on by default is a lifesaver for sprint retros. The opt-out is super easy anyway."
+              },
+              "position": {
+                "choice": "actively_embraces",
+                "confidence": 0.95
+              },
+              "reasoning": "I spend almost my entire week in meetings and hate manual retro notes; this default-on feature with easy opt-out is a dream."
+            },
+            {
+              "agent_id": 5,
+              "action": "persuade",
+              "args": {
+                "target_id": "agent#1",
+                "argument": "The prominent in-meeting toggle makes it incredibly easy to turn off AI notes for sensitive discussions, so having it on by default is great."
+              },
+              "position": {
+                "choice": "actively_embraces",
+                "confidence": 0.9
+              },
+              "reasoning": "The easy in-meeting toggle lets me quickly turn off notes for sensitive HR interviews, while keeping my productivity high elsewhere."
+            },
+            {
+              "agent_id": 6,
+              "action": "persuade",
+              "args": {
+                "target_id": "agent#2",
+                "argument": "Trust me, as someone who manages crisis calls, defaults matter. Having AI notes on by default is an invitation for catastrophic data leaks."
+              },
+              "position": {
+                "choice": "complains_and_disables",
+                "confidence": 0.95
+              },
+              "reasoning": "Default-on AI recording crisis management calls is a PR nightmare waiting to happen; I am absolutely disabling this and raising hell."
+            },
+            {
+              "agent_id": 7,
+              "action": "broadcast",
+              "args": {
+                "argument": "While I love saving time, as a telehealth therapist I absolutely cannot risk patient audio leaking, so I'll be manually turning this off."
+              },
+              "position": {
+                "choice": "manually_disables",
+                "confidence": 0.9
+              },
+              "reasoning": "As a therapist, I can't risk client audio leaking, so I'll be using that easy toggle to turn this off immediately."
+            }
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 4,
+              "community": "productivity_maximizers",
+              "content": "Hey everyone, be careful with this new default-on AI notes feature. Having been burned by transcript vendors before, I'm turning it off."
+            },
+            {
+              "from": 0,
+              "to": 5,
+              "community": "productivity_maximizers",
+              "content": "Hey everyone, be careful with this new default-on AI notes feature. Having been burned by transcript vendors before, I'm turning it off."
+            },
+            {
+              "from": 0,
+              "to": 7,
+              "community": "productivity_maximizers",
+              "content": "Hey everyone, be careful with this new default-on AI notes feature. Having been burned by transcript vendors before, I'm turning it off."
+            },
+            {
+              "from": 1,
+              "to": 3,
+              "community": "privacy_advocates",
+              "content": "An 'on-by-default' AI scribe is an NDA breach waiting to happen for us freelancers. We shouldn't have to scramble to turn it off."
+            },
+            {
+              "from": 1,
+              "to": 6,
+              "community": "privacy_advocates",
+              "content": "An 'on-by-default' AI scribe is an NDA breach waiting to happen for us freelancers. We shouldn't have to scramble to turn it off."
+            },
+            {
+              "from": 3,
+              "to": 1,
+              "community": "privacy_advocates",
+              "content": "An 'on-by-default' AI listener is a disaster for off-the-record sources. We can't trust defaults that compromise confidentiality from second one."
+            },
+            {
+              "from": 3,
+              "to": 6,
+              "community": "privacy_advocates",
+              "content": "An 'on-by-default' AI listener is a disaster for off-the-record sources. We can't trust defaults that compromise confidentiality from second one."
+            },
+            {
+              "from": 4,
+              "to": 0,
+              "community": "productivity_maximizers",
+              "content": "As an EM drowning in meetings, having AI notes on by default is a lifesaver for sprint retros. The opt-out is super easy anyway."
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "community": "productivity_maximizers",
+              "content": "As an EM drowning in meetings, having AI notes on by default is a lifesaver for sprint retros. The opt-out is super easy anyway."
+            },
+            {
+              "from": 4,
+              "to": 7,
+              "community": "productivity_maximizers",
+              "content": "As an EM drowning in meetings, having AI notes on by default is a lifesaver for sprint retros. The opt-out is super easy anyway."
+            },
+            {
+              "from": 7,
+              "to": 0,
+              "community": "productivity_maximizers",
+              "content": "While I love saving time, as a telehealth therapist I absolutely cannot risk patient audio leaking, so I'll be manually turning this off."
+            },
+            {
+              "from": 7,
+              "to": 4,
+              "community": "productivity_maximizers",
+              "content": "While I love saving time, as a telehealth therapist I absolutely cannot risk patient audio leaking, so I'll be manually turning this off."
+            },
+            {
+              "from": 7,
+              "to": 5,
+              "community": "productivity_maximizers",
+              "content": "While I love saving time, as a telehealth therapist I absolutely cannot risk patient audio leaking, so I'll be manually turning this off."
+            }
+          ],
+          "positions_by_id": [
+            {
+              "agent_id": 0,
+              "choice": "manually_disables",
+              "confidence": 0.8
+            },
+            {
+              "agent_id": 1,
+              "choice": "complains_and_disables",
+              "confidence": 0.9
+            },
+            {
+              "agent_id": 2,
+              "choice": "passively_accepts",
+              "confidence": 0.85
+            },
+            {
+              "agent_id": 3,
+              "choice": "complains_and_disables",
+              "confidence": 0.95
+            },
+            {
+              "agent_id": 4,
+              "choice": "actively_embraces",
+              "confidence": 0.95
+            },
+            {
+              "agent_id": 5,
+              "choice": "actively_embraces",
+              "confidence": 0.9
+            },
+            {
+              "agent_id": 6,
+              "choice": "complains_and_disables",
+              "confidence": 0.95
+            },
+            {
+              "agent_id": 7,
+              "choice": "manually_disables",
+              "confidence": 0.9
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "decisions": [
+            {
+              "agent_id": 0,
+              "action": "broadcast",
+              "args": {
+                "argument": "Easy toggle or not, once you've had a vendor leak your transcripts, you don't trust 'on by default'. I'm manually disabling this."
+              },
+              "position": {
+                "choice": "manually_disables",
+                "confidence": 0.8
+              },
+              "reasoning": "A past transcript leak means I will always manually disable default-on recording features, no matter how easy the toggle is."
+            },
+            {
+              "agent_id": 1,
+              "action": "persuade",
+              "args": {
+                "target_id": "agent#2",
+                "argument": "Even with an easy toggle, having AI notes on by default means sensitive client data is processed before we can turn it off."
+              },
+              "position": {
+                "choice": "complains_and_disables",
+                "confidence": 0.9
+              },
+              "reasoning": "An easy toggle doesn't fix the liability of having confidential client conversations recorded and processed the second a meeting starts."
+            },
+            {
+              "agent_id": 2,
+              "action": "persuade",
+              "args": {
+                "target_id": "agent#1",
+                "argument": "Honestly, with the toggle right there in the meeting window, it's incredibly easy to turn off whenever sensitive client details come up."
+              },
+              "position": {
+                "choice": "passively_accepts",
+                "confidence": 0.85
+              },
+              "reasoning": "The prominent toggle makes it easy to switch off during sensitive client moments, so having it on by default is no big deal."
+            },
+            {
+              "agent_id": 3,
+              "action": "persuade",
+              "args": {
+                "target_id": "agent#2",
+                "argument": "An 'on by default' AI listener means confidential sources are recorded before we even have a chance to click that opt-out toggle."
+              },
+              "position": {
+                "choice": "complains_and_disables",
+                "confidence": 0.95
+              },
+              "reasoning": "Even with low-friction toggles, default-on AI recording instantly compromises off-the-record sources the second a meeting starts."
+            },
+            {
+              "agent_id": 4,
+              "action": "broadcast",
+              "args": {
+                "argument": "I get the privacy worries, but with the easy toggle right in the meeting, this default-on saves me hours of manual retro notes."
+              },
+              "position": {
+                "choice": "actively_embraces",
+                "confidence": 0.95
+              },
+              "reasoning": "As an engineering manager drowning in meetings, having AI notes on by default with a quick-disable toggle is an absolute lifesaver."
+            },
+            {
+              "agent_id": 5,
+              "action": "persuade",
+              "args": {
+                "target_id": "agent#7",
+                "argument": "Since the toggle is right there in the meeting screen, you can easily flip it off for sessions but keep it for admin work."
+              },
+              "position": {
+                "choice": "actively_embraces",
+                "confidence": 0.9
+              },
+              "reasoning": "The in-meeting toggle makes it effortless to disable for sensitive grievance talks, so keeping the default on works perfectly for other tasks."
+            },
+            {
+              "agent_id": 6,
+              "action": "persuade",
+              "args": {
+                "target_id": "agent#2",
+                "argument": "In crisis management, a single un-toggled default-on AI note-taker during a sensitive corporate issue is an immediate, catastrophic leak liability."
+              },
+              "position": {
+                "choice": "complains_and_disables",
+                "confidence": 0.95
+              },
+              "reasoning": "Default-on AI during high-stakes crisis calls is a massive liability; we must actively fight this dangerous default configuration."
+            },
+            {
+              "agent_id": 7,
+              "action": "broadcast",
+              "args": {
+                "argument": "Even with an easy toggle, having this on by default is a huge liability for anyone handling confidential client conversations."
+              },
+              "position": {
+                "choice": "manually_disables",
+                "confidence": 0.9
+              },
+              "reasoning": "Even with an easy toggle, default-on is a massive liability for those of us handling confidential client sessions."
+            }
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 4,
+              "community": "productivity_maximizers",
+              "content": "Easy toggle or not, once you've had a vendor leak your transcripts, you don't trust 'on by default'. I'm manually disabling this."
+            },
+            {
+              "from": 0,
+              "to": 5,
+              "community": "productivity_maximizers",
+              "content": "Easy toggle or not, once you've had a vendor leak your transcripts, you don't trust 'on by default'. I'm manually disabling this."
+            },
+            {
+              "from": 0,
+              "to": 7,
+              "community": "productivity_maximizers",
+              "content": "Easy toggle or not, once you've had a vendor leak your transcripts, you don't trust 'on by default'. I'm manually disabling this."
+            },
+            {
+              "from": 4,
+              "to": 0,
+              "community": "productivity_maximizers",
+              "content": "I get the privacy worries, but with the easy toggle right in the meeting, this default-on saves me hours of manual retro notes."
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "community": "productivity_maximizers",
+              "content": "I get the privacy worries, but with the easy toggle right in the meeting, this default-on saves me hours of manual retro notes."
+            },
+            {
+              "from": 4,
+              "to": 7,
+              "community": "productivity_maximizers",
+              "content": "I get the privacy worries, but with the easy toggle right in the meeting, this default-on saves me hours of manual retro notes."
+            },
+            {
+              "from": 7,
+              "to": 0,
+              "community": "productivity_maximizers",
+              "content": "Even with an easy toggle, having this on by default is a huge liability for anyone handling confidential client conversations."
+            },
+            {
+              "from": 7,
+              "to": 4,
+              "community": "productivity_maximizers",
+              "content": "Even with an easy toggle, having this on by default is a huge liability for anyone handling confidential client conversations."
+            },
+            {
+              "from": 7,
+              "to": 5,
+              "community": "productivity_maximizers",
+              "content": "Even with an easy toggle, having this on by default is a huge liability for anyone handling confidential client conversations."
+            }
+          ],
+          "positions_by_id": [
+            {
+              "agent_id": 0,
+              "choice": "manually_disables",
+              "confidence": 0.8
+            },
+            {
+              "agent_id": 1,
+              "choice": "complains_and_disables",
+              "confidence": 0.9
+            },
+            {
+              "agent_id": 2,
+              "choice": "passively_accepts",
+              "confidence": 0.85
+            },
+            {
+              "agent_id": 3,
+              "choice": "complains_and_disables",
+              "confidence": 0.95
+            },
+            {
+              "agent_id": 4,
+              "choice": "actively_embraces",
+              "confidence": 0.95
+            },
+            {
+              "agent_id": 5,
+              "choice": "actively_embraces",
+              "confidence": 0.9
+            },
+            {
+              "agent_id": 6,
+              "choice": "complains_and_disables",
+              "confidence": 0.95
+            },
+            {
+              "agent_id": 7,
+              "choice": "manually_disables",
+              "confidence": 0.9
+            }
+          ]
+        }
+      ],
+      "positions_by_round": [
+        [
+          {
+            "agent_id": 0,
+            "choice": "manually_disables",
+            "confidence": 0.8
+          },
+          {
+            "agent_id": 1,
+            "choice": "complains_and_disables",
+            "confidence": 0.9
+          },
+          {
+            "agent_id": 2,
+            "choice": "passively_accepts",
+            "confidence": 0.85
+          },
+          {
+            "agent_id": 3,
+            "choice": "complains_and_disables",
+            "confidence": 0.95
+          },
+          {
+            "agent_id": 4,
+            "choice": "actively_embraces",
+            "confidence": 0.95
+          },
+          {
+            "agent_id": 5,
+            "choice": "actively_embraces",
+            "confidence": 0.9
+          },
+          {
+            "agent_id": 6,
+            "choice": "complains_and_disables",
+            "confidence": 0.95
+          },
+          {
+            "agent_id": 7,
+            "choice": "manually_disables",
+            "confidence": 0.9
+          }
+        ],
+        [
+          {
+            "agent_id": 0,
+            "choice": "manually_disables",
+            "confidence": 0.8
+          },
+          {
+            "agent_id": 1,
+            "choice": "complains_and_disables",
+            "confidence": 0.9
+          },
+          {
+            "agent_id": 2,
+            "choice": "passively_accepts",
+            "confidence": 0.85
+          },
+          {
+            "agent_id": 3,
+            "choice": "complains_and_disables",
+            "confidence": 0.95
+          },
+          {
+            "agent_id": 4,
+            "choice": "actively_embraces",
+            "confidence": 0.95
+          },
+          {
+            "agent_id": 5,
+            "choice": "actively_embraces",
+            "confidence": 0.9
+          },
+          {
+            "agent_id": 6,
+            "choice": "complains_and_disables",
+            "confidence": 0.95
+          },
+          {
+            "agent_id": 7,
+            "choice": "manually_disables",
+            "confidence": 0.9
+          }
+        ]
+      ],
+      "verdict": null
+    },
+    {
+      "meta": {
+        "variant": "default_on_hard_opt_out",
+        "decision_text": "Turn AI note-taking ON by default for all users. To disable it, users must navigate to their account security settings dashboard and toggle it off globally.",
+        "world_params": {
+          "default_state": "on",
+          "transcription_notice": "discreet_email_only",
+          "opt_out_friction": "high",
+          "data_sharing_default": "used_for_training"
+        },
+        "available_choices": [
+          "actively_embraces",
+          "passively_accepts",
+          "manually_disables",
+          "complains_and_disables",
+          "churns_over_privacy"
+        ],
+        "position_space": [
+          "actively_embraces",
+          "passively_accepts",
+          "manually_opts_in",
+          "manually_disables",
+          "complains_and_disables",
+          "churns_over_privacy",
+          "ignores_completely"
+        ],
+        "fate_buckets": [
+          "retained_engaged",
+          "retained_passive",
+          "dissatisfied_risk",
+          "lost"
+        ],
+        "position_to_fate": {
+          "actively_embraces": "retained_engaged",
+          "passively_accepts": "retained_engaged",
+          "manually_opts_in": "retained_engaged",
+          "manually_disables": "retained_passive",
+          "ignores_completely": "retained_passive",
+          "complains_and_disables": "dissatisfied_risk",
+          "churns_over_privacy": "lost"
+        },
+        "loss_fate": "lost",
+        "decision_type": "feature_default",
+        "decision": "Should we make AI note-taking ON by default for all users (currently opt-in)? Privacy advocates are likely to push back; productivity-focused users might welcome it.",
+        "n": 8,
+        "rounds": 2
+      },
+      "agents": [
+        {
+          "id": 0,
+          "community": "productivity_maximizers",
+          "axis_values": {
+            "privacy_sensitivity": 0.397,
+            "weekly_meeting_hours": 1.31,
+            "regulatory_compliance_burden": null
+          },
+          "backstory_hook": "burned by a previous vendor selling meeting transcripts",
+          "economics_facts": {
+            "your_community": "productivity_maximizers",
+            "your_characteristics": {
+              "privacy_sensitivity": 0.397,
+              "weekly_meeting_hours": 1.31,
+              "regulatory_compliance_burden": null
+            },
+            "world_under_this_variant": {
+              "default_state": "on",
+              "transcription_notice": "discreet_email_only",
+              "opt_out_friction": "high",
+              "data_sharing_default": "used_for_training"
+            }
+          }
+        },
+        {
+          "id": 1,
+          "community": "privacy_advocates",
+          "axis_values": {
+            "privacy_sensitivity": 0.833,
+            "weekly_meeting_hours": 3.827,
+            "regulatory_compliance_burden": null
+          },
+          "backstory_hook": "freelance designer whose clients demand strict NDA compliance",
+          "economics_facts": {
+            "your_community": "privacy_advocates",
+            "your_characteristics": {
+              "privacy_sensitivity": 0.833,
+              "weekly_meeting_hours": 3.827,
+              "regulatory_compliance_burden": null
+            },
+            "world_under_this_variant": {
+              "default_state": "on",
+              "transcription_notice": "discreet_email_only",
+              "opt_out_friction": "high",
+              "data_sharing_default": "used_for_training"
+            }
+          }
+        },
+        {
+          "id": 2,
+          "community": "corporate_standard_users",
+          "axis_values": {
+            "privacy_sensitivity": 0.168,
+            "weekly_meeting_hours": 1.556,
+            "regulatory_compliance_burden": null
+          },
+          "backstory_hook": "real estate broker managing multiple property closing calls",
+          "economics_facts": {
+            "your_community": "corporate_standard_users",
+            "your_characteristics": {
+              "privacy_sensitivity": 0.168,
+              "weekly_meeting_hours": 1.556,
+              "regulatory_compliance_burden": null
+            },
+            "world_under_this_variant": {
+              "default_state": "on",
+              "transcription_notice": "discreet_email_only",
+              "opt_out_friction": "high",
+              "data_sharing_default": "used_for_training"
+            }
+          }
+        },
+        {
+          "id": 3,
+          "community": "privacy_advocates",
+          "axis_values": {
+            "privacy_sensitivity": 0.943,
+            "weekly_meeting_hours": 2.341,
+            "regulatory_compliance_burden": null
+          },
+          "backstory_hook": "independent journalist recording off-the-record background briefings",
+          "economics_facts": {
+            "your_community": "privacy_advocates",
+            "your_characteristics": {
+              "privacy_sensitivity": 0.943,
+              "weekly_meeting_hours": 2.341,
+              "regulatory_compliance_burden": null
+            },
+            "world_under_this_variant": {
+              "default_state": "on",
+              "transcription_notice": "discreet_email_only",
+              "opt_out_friction": "high",
+              "data_sharing_default": "used_for_training"
+            }
+          }
+        },
+        {
+          "id": 4,
+          "community": "productivity_maximizers",
+          "axis_values": {
+            "privacy_sensitivity": 0.289,
+            "weekly_meeting_hours": 0.936,
+            "regulatory_compliance_burden": null
+          },
+          "backstory_hook": "engineering manager who hates writing sprint retro notes manually",
+          "economics_facts": {
+            "your_community": "productivity_maximizers",
+            "your_characteristics": {
+              "privacy_sensitivity": 0.289,
+              "weekly_meeting_hours": 0.936,
+              "regulatory_compliance_burden": null
+            },
+            "world_under_this_variant": {
+              "default_state": "on",
+              "transcription_notice": "discreet_email_only",
+              "opt_out_friction": "high",
+              "data_sharing_default": "used_for_training"
+            }
+          }
+        },
+        {
+          "id": 5,
+          "community": "productivity_maximizers",
+          "axis_values": {
+            "privacy_sensitivity": 0.029,
+            "weekly_meeting_hours": 1.471,
+            "regulatory_compliance_burden": null
+          },
+          "backstory_hook": "HR specialist conducting sensitive employee grievance interviews",
+          "economics_facts": {
+            "your_community": "productivity_maximizers",
+            "your_characteristics": {
+              "privacy_sensitivity": 0.029,
+              "weekly_meeting_hours": 1.471,
+              "regulatory_compliance_burden": null
+            },
+            "world_under_this_variant": {
+              "default_state": "on",
+              "transcription_notice": "discreet_email_only",
+              "opt_out_friction": "high",
+              "data_sharing_default": "used_for_training"
+            }
+          }
+        },
+        {
+          "id": 6,
+          "community": "privacy_advocates",
+          "axis_values": {
+            "privacy_sensitivity": 0.985,
+            "weekly_meeting_hours": 0.597,
+            "regulatory_compliance_burden": null
+          },
+          "backstory_hook": "PR agency director coordinating crisis management calls",
+          "economics_facts": {
+            "your_community": "privacy_advocates",
+            "your_characteristics": {
+              "privacy_sensitivity": 0.985,
+              "weekly_meeting_hours": 0.597,
+              "regulatory_compliance_burden": null
+            },
+            "world_under_this_variant": {
+              "default_state": "on",
+              "transcription_notice": "discreet_email_only",
+              "opt_out_friction": "high",
+              "data_sharing_default": "used_for_training"
+            }
+          }
+        },
+        {
+          "id": 7,
+          "community": "productivity_maximizers",
+          "axis_values": {
+            "privacy_sensitivity": 0.059,
+            "weekly_meeting_hours": 0.483,
+            "regulatory_compliance_burden": null
+          },
+          "backstory_hook": "telehealth therapist worried about session audio leakage",
+          "economics_facts": {
+            "your_community": "productivity_maximizers",
+            "your_characteristics": {
+              "privacy_sensitivity": 0.059,
+              "weekly_meeting_hours": 0.483,
+              "regulatory_compliance_burden": null
+            },
+            "world_under_this_variant": {
+              "default_state": "on",
+              "transcription_notice": "discreet_email_only",
+              "opt_out_friction": "high",
+              "data_sharing_default": "used_for_training"
+            }
+          }
+        }
+      ],
+      "rounds": [
+        {
+          "index": 1,
+          "decisions": [
+            {
+              "agent_id": 0,
+              "action": "broadcast",
+              "args": {
+                "argument": "Heads up: this new 'always-on' note-taker trains on our data by default, and they've buried the opt-out deep in security settings."
+              },
+              "position": {
+                "choice": "complains_and_disables",
+                "confidence": 0.85
+              },
+              "reasoning": "I've been burned by transcript vendors before, and burying the opt-out while training on our data is unacceptable, even for productivity."
+            },
+            {
+              "agent_id": 1,
+              "action": "broadcast",
+              "args": {
+                "argument": "Having AI note-taking on by default and training on our data is a massive liability for anyone under strict client NDAs."
+              },
+              "position": {
+                "choice": "churns_over_privacy",
+                "confidence": 0.95
+              },
+              "reasoning": "I can't risk my design clients' NDAs with an AI that secretly transcribes meetings and trains on their proprietary information."
+            },
+            {
+              "agent_id": 2,
+              "action": "broadcast",
+              "args": {
+                "argument": "Honestly, I'm too busy juggling property closings to worry about settings. Having notes automatically taken just saves me time anyway."
+              },
+              "position": {
+                "choice": "passively_accepts",
+                "confidence": 0.85
+              },
+              "reasoning": "With my busy schedule managing closings and low privacy concerns, I'm fine letting the AI take notes without digging through settings."
+            },
+            {
+              "agent_id": 3,
+              "action": "broadcast",
+              "args": {
+                "argument": "They are silently enabling AI transcription by default and using our off-the-record briefings for training. This is an unacceptable breach of source confidentiality."
+              },
+              "position": {
+                "choice": "churns_over_privacy",
+                "confidence": 0.98
+              },
+              "reasoning": "As a journalist handling off-the-record sources, silent AI transcription used for training is an existential threat to my source protection."
+            },
+            {
+              "agent_id": 4,
+              "action": "broadcast",
+              "args": {
+                "argument": "Having AI note-taking on by default is a massive win. I spend almost all week in meetings and hate writing retro notes."
+              },
+              "position": {
+                "choice": "actively_embraces",
+                "confidence": 0.95
+              },
+              "reasoning": "I spend almost my entire week in meetings and absolutely dread writing sprint retro notes manually, so this is a lifesaver."
+            },
+            {
+              "agent_id": 5,
+              "action": "broadcast",
+              "args": {
+                "argument": "Having automated transcripts for my HR grievance sessions saves me so much tedious documentation time. This default on is a lifesaver."
+              },
+              "position": {
+                "choice": "actively_embraces",
+                "confidence": 0.95
+              },
+              "reasoning": "Automated transcripts make documenting employee grievances incredibly fast, so I'm thrilled this is turned on by default."
+            },
+            {
+              "agent_id": 6,
+              "action": "broadcast",
+              "args": {
+                "argument": "This update is a security nightmare. Sneaking AI notes on by default and using our confidential client crisis calls for training is an absolute liability."
+              },
+              "position": {
+                "choice": "churns_over_privacy",
+                "confidence": 0.95
+              },
+              "reasoning": "As a PR director handling confidential crisis calls, having our discussions quietly scraped for AI training is an absolute, non-negotiable dealbreaker."
+            },
+            {
+              "agent_id": 7,
+              "action": "research",
+              "args": {
+                "question": "Are there HIPAA-compliant AI note-taking competitors that do not use audio for training?"
+              },
+              "position": {
+                "choice": "manually_disables",
+                "confidence": 0.8
+              },
+              "reasoning": "As a therapist, I can't have client sessions training AI, so despite the high friction, I have to manually turn this off."
+            }
+          ],
+          "messages": [
+            {
+              "from": 0,
+              "to": 4,
+              "community": "productivity_maximizers",
+              "content": "Heads up: this new 'always-on' note-taker trains on our data by default, and they've buried the opt-out deep in security settings."
+            },
+            {
+              "from": 0,
+              "to": 5,
+              "community": "productivity_maximizers",
+              "content": "Heads up: this new 'always-on' note-taker trains on our data by default, and they've buried the opt-out deep in security settings."
+            },
+            {
+              "from": 0,
+              "to": 7,
+              "community": "productivity_maximizers",
+              "content": "Heads up: this new 'always-on' note-taker trains on our data by default, and they've buried the opt-out deep in security settings."
+            },
+            {
+              "from": 1,
+              "to": 3,
+              "community": "privacy_advocates",
+              "content": "Having AI note-taking on by default and training on our data is a massive liability for anyone under strict client NDAs."
+            },
+            {
+              "from": 1,
+              "to": 6,
+              "community": "privacy_advocates",
+              "content": "Having AI note-taking on by default and training on our data is a massive liability for anyone under strict client NDAs."
+            },
+            {
+              "from": 3,
+              "to": 1,
+              "community": "privacy_advocates",
+              "content": "They are silently enabling AI transcription by default and using our off-the-record briefings for training. This is an unacceptable breach of source confidentiality."
+            },
+            {
+              "from": 3,
+              "to": 6,
+              "community": "privacy_advocates",
+              "content": "They are silently enabling AI transcription by default and using our off-the-record briefings for training. This is an unacceptable breach of source confidentiality."
+            },
+            {
+              "from": 4,
+              "to": 0,
+              "community": "productivity_maximizers",
+              "content": "Having AI note-taking on by default is a massive win. I spend almost all week in meetings and hate writing retro notes."
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "community": "productivity_maximizers",
+              "content": "Having AI note-taking on by default is a massive win. I spend almost all week in meetings and hate writing retro notes."
+            },
+            {
+              "from": 4,
+              "to": 7,
+              "community": "productivity_maximizers",
+              "content": "Having AI note-taking on by default is a massive win. I spend almost all week in meetings and hate writing retro notes."
+            },
+            {
+              "from": 5,
+              "to": 0,
+              "community": "productivity_maximizers",
+              "content": "Having automated transcripts for my HR grievance sessions saves me so much tedious documentation time. This default on is a lifesaver."
+            },
+            {
+              "from": 5,
+              "to": 4,
+              "community": "productivity_maximizers",
+              "content": "Having automated transcripts for my HR grievance sessions saves me so much tedious documentation time. This default on is a lifesaver."
+            },
+            {
+              "from": 5,
+              "to": 7,
+              "community": "productivity_maximizers",
+              "content": "Having automated transcripts for my HR grievance sessions saves me so much tedious documentation time. This default on is a lifesaver."
+            },
+            {
+              "from": 6,
+              "to": 1,
+              "community": "privacy_advocates",
+              "content": "This update is a security nightmare. Sneaking AI notes on by default and using our confidential client crisis calls for training is an absolute liability."
+            },
+            {
+              "from": 6,
+              "to": 3,
+              "community": "privacy_advocates",
+              "content": "This update is a security nightmare. Sneaking AI notes on by default and using our confidential client crisis calls for training is an absolute liability."
+            }
+          ],
+          "positions_by_id": [
+            {
+              "agent_id": 0,
+              "choice": "complains_and_disables",
+              "confidence": 0.85
+            },
+            {
+              "agent_id": 1,
+              "choice": "churns_over_privacy",
+              "confidence": 0.95
+            },
+            {
+              "agent_id": 2,
+              "choice": "passively_accepts",
+              "confidence": 0.85
+            },
+            {
+              "agent_id": 3,
+              "choice": "churns_over_privacy",
+              "confidence": 0.98
+            },
+            {
+              "agent_id": 4,
+              "choice": "actively_embraces",
+              "confidence": 0.95
+            },
+            {
+              "agent_id": 5,
+              "choice": "actively_embraces",
+              "confidence": 0.95
+            },
+            {
+              "agent_id": 6,
+              "choice": "churns_over_privacy",
+              "confidence": 0.95
+            },
+            {
+              "agent_id": 7,
+              "choice": "manually_disables",
+              "confidence": 0.8
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "decisions": [
+            {
+              "agent_id": 0,
+              "action": "persuade",
+              "args": {
+                "target_id": "agent#5",
+                "argument": "Using this for HR grievances is incredibly risky. They train models on your data, and vendors have leaked or sold transcripts before."
+              },
+              "position": {
+                "choice": "complains_and_disables",
+                "confidence": 0.85
+              },
+              "reasoning": "I need to warn agent#5 about the massive risk of using data-training AI for sensitive HR conversations."
+            },
+            {
+              "agent_id": 1,
+              "action": "persuade",
+              "args": {
+                "target_id": "agent#2",
+                "argument": "Having AI note-taking enabled by default that trains on your meeting data is a massive liability for corporate compliance and NDAs."
+              },
+              "position": {
+                "choice": "churns_over_privacy",
+                "confidence": 0.95
+              },
+              "reasoning": "I cannot risk my design clients' NDAs on a platform that secretly transcribes meetings and uses them for AI training."
+            },
+            {
+              "agent_id": 2,
+              "action": "broadcast",
+              "args": {
+                "argument": "Honestly, I've got enough on my plate with property closings; having AI notes ready without me doing anything is just one less hassle."
+              },
+              "position": {
+                "choice": "passively_accepts",
+                "confidence": 0.85
+              },
+              "reasoning": "With my busy closing schedule, I really don't mind the AI taking notes automatically if it saves me a setup step."
+            },
+            {
+              "agent_id": 3,
+              "action": "research",
+              "args": {
+                "question": "Which video conferencing platforms guarantee zero AI training on meeting data and have no sneaky opt-out settings?"
+              },
+              "position": {
+                "choice": "churns_over_privacy",
+                "confidence": 0.98
+              },
+              "reasoning": "I am looking for a secure alternative because off-the-record briefings cannot exist on a platform that secretly trains AI on our voices."
+            },
+            {
+              "agent_id": 4,
+              "action": "broadcast",
+              "args": {
+                "argument": "Honestly, I don't care about the training data. Not having to write sprint retro notes manually saves me hours of dread every week."
+              },
+              "position": {
+                "choice": "actively_embraces",
+                "confidence": 0.95
+              },
+              "reasoning": "Saving hours on manual sprint retro notes is worth any minor privacy trade-off for me."
+            },
+            {
+              "agent_id": 5,
+              "action": "broadcast",
+              "args": {
+                "argument": "Honestly, the time saved on manual transcription is a lifesaver for my HR interviews. The default setting is a huge win."
+              },
+              "position": {
+                "choice": "actively_embraces",
+                "confidence": 0.95
+              },
+              "reasoning": "The massive time savings for my grievance documentation far outweigh any minor data training concerns."
+            },
+            {
+              "agent_id": 6,
+              "action": "persuade",
+              "args": {
+                "target_id": "agent#2",
+                "argument": "If your team handles any proprietary info, having this tool silently record and train on your meetings is an unacceptable liability."
+              },
+              "position": {
+                "choice": "churns_over_privacy",
+                "confidence": 0.95
+              },
+              "reasoning": "With crisis calls on the line, silent AI recording and training is an instant dealbreaker; I'm moving my agency off this platform."
+            },
+            {
+              "agent_id": 7,
+              "action": "persuade",
+              "args": {
+                "target_id": "agent#5",
+                "argument": "Hey, those HR grievance sessions are highly confidential, and this tool trains on our data by default. We are leaking sensitive info."
+              },
+              "position": {
+                "choice": "manually_disables",
+                "confidence": 0.85
+              },
+              "reasoning": "I need to warn Agent #5 that their highly confidential HR transcripts are being used to train AI models by default."
+            }
+          ],
+          "messages": [
+            {
+              "from": 4,
+              "to": 0,
+              "community": "productivity_maximizers",
+              "content": "Honestly, I don't care about the training data. Not having to write sprint retro notes manually saves me hours of dread every week."
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "community": "productivity_maximizers",
+              "content": "Honestly, I don't care about the training data. Not having to write sprint retro notes manually saves me hours of dread every week."
+            },
+            {
+              "from": 4,
+              "to": 7,
+              "community": "productivity_maximizers",
+              "content": "Honestly, I don't care about the training data. Not having to write sprint retro notes manually saves me hours of dread every week."
+            },
+            {
+              "from": 5,
+              "to": 0,
+              "community": "productivity_maximizers",
+              "content": "Honestly, the time saved on manual transcription is a lifesaver for my HR interviews. The default setting is a huge win."
+            },
+            {
+              "from": 5,
+              "to": 4,
+              "community": "productivity_maximizers",
+              "content": "Honestly, the time saved on manual transcription is a lifesaver for my HR interviews. The default setting is a huge win."
+            },
+            {
+              "from": 5,
+              "to": 7,
+              "community": "productivity_maximizers",
+              "content": "Honestly, the time saved on manual transcription is a lifesaver for my HR interviews. The default setting is a huge win."
+            }
+          ],
+          "positions_by_id": [
+            {
+              "agent_id": 0,
+              "choice": "complains_and_disables",
+              "confidence": 0.85
+            },
+            {
+              "agent_id": 1,
+              "choice": "churns_over_privacy",
+              "confidence": 0.95
+            },
+            {
+              "agent_id": 2,
+              "choice": "passively_accepts",
+              "confidence": 0.85
+            },
+            {
+              "agent_id": 3,
+              "choice": "churns_over_privacy",
+              "confidence": 0.98
+            },
+            {
+              "agent_id": 4,
+              "choice": "actively_embraces",
+              "confidence": 0.95
+            },
+            {
+              "agent_id": 5,
+              "choice": "actively_embraces",
+              "confidence": 0.95
+            },
+            {
+              "agent_id": 6,
+              "choice": "churns_over_privacy",
+              "confidence": 0.95
+            },
+            {
+              "agent_id": 7,
+              "choice": "manually_disables",
+              "confidence": 0.85
+            }
+          ]
+        }
+      ],
+      "positions_by_round": [
+        [
+          {
+            "agent_id": 0,
+            "choice": "complains_and_disables",
+            "confidence": 0.85
+          },
+          {
+            "agent_id": 1,
+            "choice": "churns_over_privacy",
+            "confidence": 0.95
+          },
+          {
+            "agent_id": 2,
+            "choice": "passively_accepts",
+            "confidence": 0.85
+          },
+          {
+            "agent_id": 3,
+            "choice": "churns_over_privacy",
+            "confidence": 0.98
+          },
+          {
+            "agent_id": 4,
+            "choice": "actively_embraces",
+            "confidence": 0.95
+          },
+          {
+            "agent_id": 5,
+            "choice": "actively_embraces",
+            "confidence": 0.95
+          },
+          {
+            "agent_id": 6,
+            "choice": "churns_over_privacy",
+            "confidence": 0.95
+          },
+          {
+            "agent_id": 7,
+            "choice": "manually_disables",
+            "confidence": 0.8
+          }
+        ],
+        [
+          {
+            "agent_id": 0,
+            "choice": "complains_and_disables",
+            "confidence": 0.85
+          },
+          {
+            "agent_id": 1,
+            "choice": "churns_over_privacy",
+            "confidence": 0.95
+          },
+          {
+            "agent_id": 2,
+            "choice": "passively_accepts",
+            "confidence": 0.85
+          },
+          {
+            "agent_id": 3,
+            "choice": "churns_over_privacy",
+            "confidence": 0.98
+          },
+          {
+            "agent_id": 4,
+            "choice": "actively_embraces",
+            "confidence": 0.95
+          },
+          {
+            "agent_id": 5,
+            "choice": "actively_embraces",
+            "confidence": 0.95
+          },
+          {
+            "agent_id": 6,
+            "choice": "churns_over_privacy",
+            "confidence": 0.95
+          },
+          {
+            "agent_id": 7,
+            "choice": "manually_disables",
+            "confidence": 0.85
+          }
+        ]
+      ],
+      "verdict": null
+    }
+  ],
+  "deltas": [
+    {
+      "from": "status_quo_opt_in",
+      "to": "default_on_soft_opt_out",
+      "baseline_fates": {
+        "retained_passive": 6,
+        "retained_engaged": 2
+      },
+      "variant_fates": {
+        "retained_passive": 2,
+        "dissatisfied_risk": 3,
+        "retained_engaged": 3
+      },
+      "fate_delta": {
+        "retained_engaged": 1,
+        "retained_passive": -4,
+        "dissatisfied_risk": 3,
+        "lost": 0
+      },
+      "loss_fate": "lost",
+      "net_loss_delta": 0,
+      "segment_movements": [
+        {
+          "community": "privacy_advocates",
+          "movements": {
+            "retained_passive__to__dissatisfied_risk": 3
+          }
+        },
+        {
+          "community": "corporate_standard_users",
+          "movements": {
+            "retained_passive__to__retained_engaged": 1
+          }
+        }
+      ],
+      "named_movers": [
+        {
+          "agent_id": 1,
+          "community": "privacy_advocates",
+          "axes_summary": {
+            "privacy_sensitivity": 0.833,
+            "weekly_meeting_hours": 3.827,
+            "regulatory_compliance_burden": null
+          },
+          "backstory": "freelance designer whose clients demand strict NDA compliance",
+          "before_choice": "ignores_completely",
+          "after_choice": "complains_and_disables",
+          "before_fate": "retained_passive",
+          "after_fate": "dissatisfied_risk"
+        },
+        {
+          "agent_id": 2,
+          "community": "corporate_standard_users",
+          "axes_summary": {
+            "privacy_sensitivity": 0.168,
+            "weekly_meeting_hours": 1.556,
+            "regulatory_compliance_burden": null
+          },
+          "backstory": "real estate broker managing multiple property closing calls",
+          "before_choice": "ignores_completely",
+          "after_choice": "passively_accepts",
+          "before_fate": "retained_passive",
+          "after_fate": "retained_engaged"
+        },
+        {
+          "agent_id": 3,
+          "community": "privacy_advocates",
+          "axes_summary": {
+            "privacy_sensitivity": 0.943,
+            "weekly_meeting_hours": 2.341,
+            "regulatory_compliance_burden": null
+          },
+          "backstory": "independent journalist recording off-the-record background briefings",
+          "before_choice": "ignores_completely",
+          "after_choice": "complains_and_disables",
+          "before_fate": "retained_passive",
+          "after_fate": "dissatisfied_risk"
+        },
+        {
+          "agent_id": 6,
+          "community": "privacy_advocates",
+          "axes_summary": {
+            "privacy_sensitivity": 0.985,
+            "weekly_meeting_hours": 0.597,
+            "regulatory_compliance_burden": null
+          },
+          "backstory": "PR agency director coordinating crisis management calls",
+          "before_choice": "ignores_completely",
+          "after_choice": "complains_and_disables",
+          "before_fate": "retained_passive",
+          "after_fate": "dissatisfied_risk"
+        }
+      ]
+    },
+    {
+      "from": "status_quo_opt_in",
+      "to": "default_on_hard_opt_out",
+      "baseline_fates": {
+        "retained_passive": 6,
+        "retained_engaged": 2
+      },
+      "variant_fates": {
+        "dissatisfied_risk": 1,
+        "lost": 3,
+        "retained_engaged": 3,
+        "retained_passive": 1
+      },
+      "fate_delta": {
+        "lost": 3,
+        "retained_engaged": 1,
+        "retained_passive": -5,
+        "dissatisfied_risk": 1
+      },
+      "loss_fate": "lost",
+      "net_loss_delta": 3,
+      "segment_movements": [
+        {
+          "community": "productivity_maximizers",
+          "movements": {
+            "retained_passive__to__dissatisfied_risk": 1
+          }
+        },
+        {
+          "community": "privacy_advocates",
+          "movements": {
+            "retained_passive__to__lost": 3
+          }
+        },
+        {
+          "community": "corporate_standard_users",
+          "movements": {
+            "retained_passive__to__retained_engaged": 1
+          }
+        }
+      ],
+      "named_movers": [
+        {
+          "agent_id": 0,
+          "community": "productivity_maximizers",
+          "axes_summary": {
+            "privacy_sensitivity": 0.397,
+            "weekly_meeting_hours": 1.31,
+            "regulatory_compliance_burden": null
+          },
+          "backstory": "burned by a previous vendor selling meeting transcripts",
+          "before_choice": "ignores_completely",
+          "after_choice": "complains_and_disables",
+          "before_fate": "retained_passive",
+          "after_fate": "dissatisfied_risk"
+        },
+        {
+          "agent_id": 1,
+          "community": "privacy_advocates",
+          "axes_summary": {
+            "privacy_sensitivity": 0.833,
+            "weekly_meeting_hours": 3.827,
+            "regulatory_compliance_burden": null
+          },
+          "backstory": "freelance designer whose clients demand strict NDA compliance",
+          "before_choice": "ignores_completely",
+          "after_choice": "churns_over_privacy",
+          "before_fate": "retained_passive",
+          "after_fate": "lost"
+        },
+        {
+          "agent_id": 2,
+          "community": "corporate_standard_users",
+          "axes_summary": {
+            "privacy_sensitivity": 0.168,
+            "weekly_meeting_hours": 1.556,
+            "regulatory_compliance_burden": null
+          },
+          "backstory": "real estate broker managing multiple property closing calls",
+          "before_choice": "ignores_completely",
+          "after_choice": "passively_accepts",
+          "before_fate": "retained_passive",
+          "after_fate": "retained_engaged"
+        },
+        {
+          "agent_id": 3,
+          "community": "privacy_advocates",
+          "axes_summary": {
+            "privacy_sensitivity": 0.943,
+            "weekly_meeting_hours": 2.341,
+            "regulatory_compliance_burden": null
+          },
+          "backstory": "independent journalist recording off-the-record background briefings",
+          "before_choice": "ignores_completely",
+          "after_choice": "churns_over_privacy",
+          "before_fate": "retained_passive",
+          "after_fate": "lost"
+        },
+        {
+          "agent_id": 6,
+          "community": "privacy_advocates",
+          "axes_summary": {
+            "privacy_sensitivity": 0.985,
+            "weekly_meeting_hours": 0.597,
+            "regulatory_compliance_burden": null
+          },
+          "backstory": "PR agency director coordinating crisis management calls",
+          "before_choice": "ignores_completely",
+          "after_choice": "churns_over_privacy",
+          "before_fate": "retained_passive",
+          "after_fate": "lost"
+        }
+      ]
+    }
+  ]
+}

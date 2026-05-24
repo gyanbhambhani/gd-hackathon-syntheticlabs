@@ -16,11 +16,30 @@ export interface RunRequest {
   no_synth: boolean;
 }
 
+export interface HistoryItemMeta {
+  id: string;
+  ran_at_iso: string;
+  ran_at_ms: number;
+  saved_path: string;
+  decision: string;
+  decision_type: string;
+  n_agents: number;
+  n_variants: number;
+  headline?: string | null;
+  pick?: string | null;
+  action?: string | null;
+  elapsed_seconds?: number | null;
+  gemini_calls?: number | null;
+  error?: string;
+}
+
 export type RunEvent =
   | { type: "start"; job_id: string; decision: string; n: number; rounds: number; mock: boolean; no_synth: boolean }
   | { type: "log"; line: string }
-  | { type: "heartbeat"; elapsed: number }
-  | { type: "complete"; trace: Trace }
+  | { type: "heartbeat"; elapsed: number; total?: number }
+  | { type: "saved" } & HistoryItemMeta
+  | { type: "warning"; message: string }
+  | { type: "complete"; trace: Trace; saved?: HistoryItemMeta }
   | { type: "error"; message: string; exit_code?: number };
 
 export interface RunCallbacks {
@@ -132,4 +151,68 @@ export async function checkBackendHealth(): Promise<{
     const msg = e instanceof Error ? e.message : String(e);
     return { ok: false, detail: msg, hasGeminiKey: false };
   }
+}
+
+export async function fetchHistoryList(): Promise<HistoryItemMeta[]> {
+  const r = await fetch(`${BACKEND_URL}/api/history`, {
+    method: "GET",
+    cache: "no-store",
+  });
+  if (!r.ok) {
+    throw new Error(`history list HTTP ${r.status}`);
+  }
+  const j = (await r.json()) as { items?: HistoryItemMeta[] };
+  return j.items ?? [];
+}
+
+export async function fetchHistoryItem(id: string): Promise<Trace> {
+  const r = await fetch(
+    `${BACKEND_URL}/api/history/${encodeURIComponent(id)}`,
+    { method: "GET", cache: "no-store" },
+  );
+  if (!r.ok) {
+    throw new Error(`history fetch HTTP ${r.status}`);
+  }
+  return (await r.json()) as Trace;
+}
+
+export async function saveTraceToHistory(
+  trace: Trace,
+): Promise<HistoryItemMeta> {
+  const r = await fetch(`${BACKEND_URL}/api/history`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(trace),
+  });
+  if (!r.ok) {
+    let detail = "";
+    try {
+      detail = await r.text();
+    } catch {
+      // ignore
+    }
+    throw new Error(`save HTTP ${r.status}: ${detail}`);
+  }
+  return (await r.json()) as HistoryItemMeta;
+}
+
+export async function deleteHistoryItem(id: string): Promise<void> {
+  const r = await fetch(
+    `${BACKEND_URL}/api/history/${encodeURIComponent(id)}`,
+    { method: "DELETE" },
+  );
+  if (!r.ok) {
+    throw new Error(`history delete HTTP ${r.status}`);
+  }
+}
+
+export async function clearAllHistory(): Promise<number> {
+  const r = await fetch(`${BACKEND_URL}/api/history`, {
+    method: "DELETE",
+  });
+  if (!r.ok) {
+    throw new Error(`clear history HTTP ${r.status}`);
+  }
+  const j = (await r.json()) as { removed?: number };
+  return j.removed ?? 0;
 }

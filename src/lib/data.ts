@@ -1,5 +1,6 @@
 import sampleAJson from "@/data/sample_a.json";
 import sampleBJson from "@/data/sample_b.json";
+import sampleCJson from "@/data/sample_c.json";
 import type { Trace } from "./types";
 import { humanize } from "./adapter";
 
@@ -11,14 +12,22 @@ export interface BundledTrace {
 
 // Bundled traces ship with the app for the genericity-proof toggle.
 // Labels are derived from each trace's own decision_type so this file
-// never hardcodes any domain vocabulary at all.
-function bundle(id: string, raw: unknown): BundledTrace {
+// never hardcodes any domain vocabulary at all. Sample C ships with
+// a flagship multi-variant pricing run (student-plan decision) so the
+// demo has a rich, narratively-loaded trace available offline.
+function bundle(
+  id: string,
+  raw: unknown,
+  labelOverride?: string,
+): BundledTrace {
   const trace = raw as Trace;
-  const label = humanize(trace.recipe?.decision_type) || id;
+  const label =
+    labelOverride ?? humanize(trace.recipe?.decision_type) ?? id;
   return { id, label, trace };
 }
 
 export const BUNDLED_TRACES: BundledTrace[] = [
+  bundle("sample-c", sampleCJson, "Student plan (flagship)"),
   bundle("sample-a", sampleAJson),
   bundle("sample-b", sampleBJson),
 ];

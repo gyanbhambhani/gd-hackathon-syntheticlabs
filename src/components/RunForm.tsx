@@ -10,7 +10,7 @@ import {
 import type { Trace } from "@/lib/types";
 
 interface Props {
-  onLoadCustom: (label: string, trace: Trace) => void;
+  onLoadCustom: (label: string, trace: Trace, savedId?: string) => void;
 }
 
 interface HealthState {
@@ -102,6 +102,7 @@ export function RunForm({ onLoadCustom }: Props) {
     const ctrl = new AbortController();
     abortRef.current = ctrl;
 
+    let savedId: string | undefined;
     const onEvent = (ev: RunEvent) => {
       if (ev.type === "start") {
         setPhase(`Job ${ev.job_id} started`);
@@ -119,10 +120,16 @@ export function RunForm({ onLoadCustom }: Props) {
           ...ls,
           `[heartbeat] still running (${ev.elapsed}s quiet)…`,
         ]);
+      } else if (ev.type === "saved") {
+        savedId = ev.id;
+        setLogs((ls) => [...ls, `[saved] persisted as ${ev.id}`]);
+      } else if (ev.type === "warning") {
+        setLogs((ls) => [...ls, `[warning] ${ev.message}`]);
       } else if (ev.type === "error") {
         setError(ev.message);
       } else if (ev.type === "complete") {
-        setPhase("Complete");
+        if (ev.saved?.id) savedId = ev.saved.id;
+        setPhase("Complete · saved to disk");
       }
     };
 
@@ -142,8 +149,8 @@ export function RunForm({ onLoadCustom }: Props) {
         trace.decision.length > 60
           ? trace.decision.slice(0, 60) + "…"
           : trace.decision;
-      onLoadCustom(label, trace);
-      setPhase("Complete · rendered above");
+      onLoadCustom(label, trace, savedId);
+      setPhase("Complete · saved to disk");
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       if (ctrl.signal.aborted) {
@@ -316,7 +323,7 @@ export function RunForm({ onLoadCustom }: Props) {
           </div>
           <div
             ref={logBoxRef}
-            className="bg-black border border-zinc-800 rounded-md p-3 text-[11px] mono leading-relaxed text-zinc-300 max-h-48 overflow-y-auto"
+            className="bg-black border border-zinc-800 rounded-md p-4 text-[12px] mono leading-relaxed text-zinc-300 h-[28rem] overflow-y-auto"
           >
             {logs.length === 0 ? (
               <div className="text-zinc-600 italic">Waiting for output…</div>

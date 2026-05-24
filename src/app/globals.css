@@ -117,6 +117,32 @@ body {
   animation: node-pop 350ms ease-out;
 }
 
+@keyframes hero-dot-pulse {
+  0%,
+  100% {
+    background: rgba(244, 244, 245, 0.08);
+    transform: scale(1);
+  }
+  50% {
+    background: rgba(96, 165, 250, 0.55);
+    transform: scale(1.6);
+    box-shadow: 0 0 6px rgba(96, 165, 250, 0.4);
+  }
+}
+
+.hero-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 9999px;
+  align-self: center;
+  justify-self: center;
+  background: rgba(244, 244, 245, 0.08);
+  animation-name: hero-dot-pulse;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+  transition: none;
+}
+
 * {
   transition-property: fill, stroke, color, background-color, border-color,
     opacity, transform;

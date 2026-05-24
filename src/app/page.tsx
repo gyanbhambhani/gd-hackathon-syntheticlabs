@@ -3,6 +3,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { BUNDLED_TRACES } from "@/lib/data";
 import { baselineVariant, headlineDelta } from "@/lib/adapter";
+import {
+  clearAllHistory,
+  deleteHistoryItem,
+  fetchHistoryItem,
+  fetchHistoryList,
+} from "@/lib/runApi";
 import type { Trace } from "@/lib/types";
 import { Header } from "@/components/Header";
 import { Swarm } from "@/components/Swarm";
@@ -11,6 +17,8 @@ import { DiversityBadge } from "@/components/DiversityBadge";
 import { TraceLoader, type HistoryItem } from "@/components/TraceLoader";
 import { RunForm } from "@/components/RunForm";
 import { Recommendation } from "@/components/Recommendation";
+import { TraceActions } from "@/components/TraceActions";
+import { Hero } from "@/components/Hero";
 
 // Pick the variant with the largest absolute headline delta so the hero
 // number always has visual punch on stage. Falls back to first non-
@@ -35,19 +43,21 @@ function pickDefaultVariant(trace: Trace): string {
 
 interface ActiveTrace {
   source: "bundle" | "history";
-  id: string; // stable id for the active selection (matches bundle id or history id)
+  id: string; // bundle id, or backend-issued history id
   label: string;
   trace: Trace;
 }
 
-function makeHistoryId(): string {
-  return `run_${Date.now().toString(36)}_${Math.random()
+function localFallbackId(): string {
+  return `local_${Date.now().toString(36)}_${Math.random()
     .toString(36)
     .slice(2, 6)}`;
 }
 
 export default function Page() {
   const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [loadingHistoryId, setLoadingHistoryId] = useState<string | null>(null);
+  const [hydrated, setHydrated] = useState(false);
 
   const [active, setActive] = useState<ActiveTrace>(() => ({
     source: "bundle",
@@ -64,6 +74,41 @@ export default function Page() {
     setSelectedVariant(pickDefaultVariant(active.trace));
   }, [active]);
 
+  // Hydrate persisted runs from the backend on first load so a refresh
+  // never loses the user's history.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const items = await fetchHistoryList();
+        if (cancelled) return;
+        const mapped: HistoryItem[] = items.map((m) => ({
+          id: m.id,
+          label:
+            m.decision.length > 60
+              ? m.decision.slice(0, 60) + "…"
+              : m.decision,
+          decision: m.decision,
+          decisionType: m.decision_type,
+          source: "live",
+          ranAt: m.ran_at_ms,
+          trace: null, // lazy — fetched on first click
+          headline: m.headline ?? null,
+          pick: m.pick ?? null,
+          action: m.action ?? null,
+        }));
+        setHistory(mapped);
+      } catch {
+        // backend offline → just show bundled samples, no error UI
+      } finally {
+        if (!cancelled) setHydrated(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const trace = active.trace;
   const variant = useMemo(
     () =>
@@ -73,12 +118,17 @@ export default function Page() {
   );
   const recipeIssues = trace.recipe_validation_issues ?? [];
 
+  // Called when a new run completes (live or drag-dropped). For live
+  // runs the backend has already persisted the trace and returned its
+  // id via the `complete` event's `saved` field; we adopt that id so
+  // the pill round-trips with the disk file.
   function ingestNewTrace(
     sourceLabel: string,
     newTrace: Trace,
     kind: "live" | "custom",
+    savedId?: string,
   ) {
-    const id = makeHistoryId();
+    const id = savedId ?? localFallbackId();
     const item: HistoryItem = {
       id,
       label: sourceLabel,
@@ -87,27 +137,92 @@ export default function Page() {
       source: kind,
       ranAt: Date.now(),
       trace: newTrace,
+      headline:
+        newTrace.final_recommendation &&
+        typeof newTrace.final_recommendation === "object" &&
+        "headline" in newTrace.final_recommendation
+          ? (newTrace.final_recommendation as { headline?: string })
+              .headline ?? null
+          : null,
     };
-    setHistory((h) => [item, ...h]);
+    setHistory((h) => [item, ...h.filter((x) => x.id !== id)]);
+    setActive({ source: "history", id, label: sourceLabel, trace: newTrace });
+  }
+
+  async function activateHistory(id: string) {
+    const item = history.find((h) => h.id === id);
+    if (!item) return;
+    if (item.trace) {
+      setActive({
+        source: "history",
+        id,
+        label: item.label,
+        trace: item.trace,
+      });
+      return;
+    }
+    setLoadingHistoryId(id);
+    try {
+      const trace = await fetchHistoryItem(id);
+      setHistory((h) =>
+        h.map((x) => (x.id === id ? { ...x, trace } : x)),
+      );
+      setActive({ source: "history", id, label: item.label, trace });
+    } catch (e) {
+      console.error("history fetch failed", e);
+    } finally {
+      setLoadingHistoryId(null);
+    }
+  }
+
+  async function removeHistory(id: string) {
+    try {
+      await deleteHistoryItem(id);
+    } catch {
+      // tolerate — UI removal still proceeds so the user isn't stuck
+    }
+    setHistory((h) => h.filter((x) => x.id !== id));
+    if (active.id === id) {
+      setActive({
+        source: "bundle",
+        id: BUNDLED_TRACES[0].id,
+        label: BUNDLED_TRACES[0].label,
+        trace: BUNDLED_TRACES[0].trace,
+      });
+    }
+  }
+
+  async function wipeHistory() {
+    if (!window.confirm("Delete every saved run on disk?")) return;
+    try {
+      await clearAllHistory();
+    } catch {
+      // tolerate
+    }
+    setHistory([]);
     setActive({
-      source: "history",
-      id,
-      label: sourceLabel,
-      trace: newTrace,
+      source: "bundle",
+      id: BUNDLED_TRACES[0].id,
+      label: BUNDLED_TRACES[0].label,
+      trace: BUNDLED_TRACES[0].trace,
     });
   }
 
   return (
     <main className="min-h-screen pb-16">
-      <div className="max-w-[1400px] mx-auto px-5 md:px-8 pt-6 space-y-6">
-        <nav className="flex flex-wrap items-center justify-between gap-3">
+      <Hero />
+      <div
+        id="run"
+        className="max-w-[1400px] mx-auto px-5 md:px-8 pt-10 space-y-6"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-white" />
             <span className="text-sm font-medium tracking-tight">
-              Synthetic Lab
+              Live runner
             </span>
             <span className="text-[11px] text-zinc-500 mono">
-              decision trace renderer
+              type a decision · stream the cascade · get a verdict
             </span>
           </div>
           <div className="flex items-center gap-3 text-[11px] text-zinc-500">
@@ -118,15 +233,18 @@ export default function Page() {
               </span>
             )}
           </div>
-        </nav>
+        </div>
 
         <RunForm
-          onLoadCustom={(label, t) => ingestNewTrace(label, t, "live")}
+          onLoadCustom={(label, t, savedId) =>
+            ingestNewTrace(label, t, "live", savedId)
+          }
         />
 
         <TraceLoader
           currentSourceId={active.id}
           history={history}
+          loadingHistoryId={loadingHistoryId}
           onSelectBundle={(id) => {
             const b = BUNDLED_TRACES.find((x) => x.id === id);
             if (!b) return;
@@ -137,18 +255,10 @@ export default function Page() {
               trace: b.trace,
             });
           }}
-          onSelectHistory={(id) => {
-            const h = history.find((x) => x.id === id);
-            if (!h) return;
-            setActive({
-              source: "history",
-              id: h.id,
-              label: h.label,
-              trace: h.trace,
-            });
-          }}
+          onSelectHistory={(id) => void activateHistory(id)}
           onLoadCustom={(label, t) => ingestNewTrace(label, t, "custom")}
-          onClearHistory={() => setHistory([])}
+          onDeleteHistory={(id) => void removeHistory(id)}
+          onClearHistory={() => void wipeHistory()}
         />
 
         {recipeIssues.length > 0 && (
@@ -166,6 +276,54 @@ export default function Page() {
             ))}
           </div>
         )}
+
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="text-[11px] text-zinc-500">
+            Viewing{" "}
+            <span className="text-zinc-300">{active.label}</span>
+          </div>
+          <TraceActions
+            trace={trace}
+            source={active.source}
+            activeId={active.id}
+            onSaved={(id) => {
+              // Adopt the new disk id so the pill round-trips with
+              // the saved file and the "Save to disk" button
+              // collapses to "✓ saved on disk" without a refresh.
+              setActive((a) => ({
+                ...a,
+                source: "history",
+                id,
+              }));
+              setHistory((h) => {
+                const exists = h.some((x) => x.id === id);
+                if (exists) return h;
+                return [
+                  {
+                    id,
+                    label: active.label,
+                    decision: trace.decision,
+                    decisionType: trace.recipe?.decision_type ?? "",
+                    source: "live",
+                    ranAt: Date.now(),
+                    trace,
+                    headline:
+                      trace.final_recommendation &&
+                      typeof trace.final_recommendation === "object" &&
+                      "headline" in trace.final_recommendation
+                        ? (
+                            trace.final_recommendation as {
+                              headline?: string;
+                            }
+                          ).headline ?? null
+                        : null,
+                  },
+                  ...h,
+                ];
+              });
+            }}
+          />
+        </div>
 
         <Recommendation trace={trace} onSelectVariant={setSelectedVariant} />
 

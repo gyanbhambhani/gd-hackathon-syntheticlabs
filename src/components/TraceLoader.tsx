@@ -12,15 +12,22 @@ export interface HistoryItem {
   decisionType: string;
   source: "live" | "custom";
   ranAt: number; // epoch ms
-  trace: Trace;
+  // null while the trace JSON hasn't been fetched yet (lazy hydrate
+  // from the backend on first click).
+  trace: Trace | null;
+  headline?: string | null;
+  pick?: string | null;
+  action?: string | null;
 }
 
 interface Props {
   currentSourceId: string | null;
   history: HistoryItem[];
+  loadingHistoryId: string | null;
   onSelectBundle: (id: string) => void;
   onSelectHistory: (id: string) => void;
   onLoadCustom: (label: string, trace: Trace) => void;
+  onDeleteHistory: (id: string) => void;
   onClearHistory: () => void;
 }
 
@@ -40,9 +47,11 @@ function truncate(s: string, max: number): string {
 export function TraceLoader({
   currentSourceId,
   history,
+  loadingHistoryId,
   onSelectBundle,
   onSelectHistory,
   onLoadCustom,
+  onDeleteHistory,
   onClearHistory,
 }: Props) {
   const [hover, setHover] = useState(false);
@@ -103,33 +112,62 @@ export function TraceLoader({
         <div className="flex flex-wrap gap-2 w-full">
           {history.map((h) => {
             const active = currentSourceId === h.id;
+            const loading = loadingHistoryId === h.id;
             return (
-              <button
+              <div
                 key={h.id}
-                onClick={() => onSelectHistory(h.id)}
-                title={`${h.decision}\n\nran ${fmtAgo(h.ranAt)}`}
-                className={`px-2.5 py-1 rounded text-xs transition-colors border flex items-center gap-2 ${
-                  active
-                    ? "bg-white text-black border-white"
-                    : "border-zinc-700 text-zinc-300 hover:border-zinc-500"
-                }`}
+                className="group inline-flex items-stretch"
+                title={`${h.decision}\n\n${
+                  h.headline ? h.headline + "\n\n" : ""
+                }ran ${fmtAgo(h.ranAt)} · saved to disk`}
               >
-                <span
-                  className="inline-block w-1.5 h-1.5 rounded-full"
-                  style={{
-                    background:
-                      h.source === "live"
-                        ? "var(--color-ok)"
-                        : "var(--color-warn)",
+                <button
+                  onClick={() => onSelectHistory(h.id)}
+                  disabled={loading}
+                  className={`px-2.5 py-1 rounded-l text-xs transition-colors border flex items-center gap-2 disabled:opacity-60 ${
+                    active
+                      ? "bg-white text-black border-white"
+                      : "border-zinc-700 text-zinc-300 hover:border-zinc-500"
+                  }`}
+                >
+                  <span
+                    className="inline-block w-1.5 h-1.5 rounded-full"
+                    style={{
+                      background:
+                        h.source === "live"
+                          ? "var(--color-ok)"
+                          : "var(--color-warn)",
+                    }}
+                  />
+                  <span className="truncate max-w-[300px]">
+                    {truncate(h.decision, 70)}
+                  </span>
+                  <span className="text-[10px] mono text-zinc-500">
+                    · {humanize(h.decisionType)} · {fmtAgo(h.ranAt)}
+                  </span>
+                  {loading && (
+                    <span className="text-[10px] mono text-zinc-500 animate-pulse">
+                      loading…
+                    </span>
+                  )}
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (window.confirm("Delete this saved run?")) {
+                      onDeleteHistory(h.id);
+                    }
                   }}
-                />
-                <span className="truncate max-w-[300px]">
-                  {truncate(h.decision, 70)}
-                </span>
-                <span className="text-[10px] mono text-zinc-500">
-                  · {humanize(h.decisionType)} · {fmtAgo(h.ranAt)}
-                </span>
-              </button>
+                  title="Delete this saved run"
+                  className={`px-1.5 rounded-r border border-l-0 text-xs transition-colors opacity-0 group-hover:opacity-100 ${
+                    active
+                      ? "bg-white text-black border-white"
+                      : "border-zinc-700 text-zinc-500 hover:text-red-400 hover:border-zinc-500"
+                  }`}
+                >
+                  ×
+                </button>
+              </div>
             );
           })}
           {BUNDLED_TRACES.map((b) => {
